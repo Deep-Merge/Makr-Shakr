@@ -3,7 +3,7 @@
 Milestone 1 service for Insert Coin Olympia. Polls Toast, maps the 12 robot drinks, and dispatches to **Makr Shakr staging**. The live bar stays blocked until you arm it.
 
 ```
-Toast order (paid by default)
+Toast order (sent by default — venue runs tabs)
   → eligible selections
   → Toast item GUID → Makr recipe ID
   → POST /drink/create
@@ -52,7 +52,7 @@ uvicorn app.main:app --reload --port 8080
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `ORDER_TRIGGER` | `paid` | Switch to `sent` without a code change |
+| `ORDER_TRIGGER` | `sent` | Fires when the ticket is sent. Switch to `paid` if they want payment first. |
 | `DISPATCH_ENABLED` | `true` | `false` maps and logs only |
 | `POLLER_ENABLED` | `true` | Background poller |
 | `ALLOW_PRODUCTION_DISPATCH` | `false` | Blocks `ws-door.makrshakr.app` |

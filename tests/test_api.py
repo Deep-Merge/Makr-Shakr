@@ -19,7 +19,7 @@ def test_health_and_mappings():
         assert health.status_code == 200
         body = health.json()
         assert body["status"] == "ok"
-        assert body["trigger"] == "paid"
+        assert body["trigger"] == "sent"
         assert body["dispatchEnabled"] is True
         assert "test-api.makrshakr.app" in body["makrHost"]
         assert body["productionDispatchArmed"] is False

@@ -16,7 +16,7 @@ class Settings(BaseSettings):
 
     app_env: str = "staging"
     log_level: str = "INFO"
-    order_trigger: Literal["paid", "sent"] = "paid"
+    order_trigger: Literal["paid", "sent"] = "sent"
     poll_interval_seconds: int = Field(default=30, ge=5, le=3600)
     poll_lookback_minutes: int = Field(default=180, ge=5, le=24 * 60)
     dispatch_enabled: bool = True

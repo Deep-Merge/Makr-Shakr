@@ -1,6 +1,7 @@
 import os
 
 os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["ORDER_TRIGGER"] = "sent"
 os.environ["DISPATCH_ENABLED"] = "true"
 os.environ["POLLER_ENABLED"] = "false"
 os.environ["ALLOW_PRODUCTION_DISPATCH"] = "false"
