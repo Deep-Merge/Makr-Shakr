@@ -35,7 +35,6 @@ Thumbs.db
 .vscode/
 *.swp
 
-# Credential-bearing dumps (keep _docs / _work notes)
-_work/**/drink-create-test.json
-_docs/credentials.md
-_docs/2026.8.20/chat.md
+# Local project notes — not on GitHub
+_docs/
+_work/
