@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, field_validator
@@ -42,6 +43,13 @@ class Settings(BaseSettings):
     def is_production_makr_host(self) -> bool:
         host = self.makr_shakr_base_url.lower()
         return any(marker in host for marker in PRODUCTION_HOST_MARKERS)
+
+    @property
+    def mapping_csv_path(self) -> Path:
+        root = Path(__file__).resolve().parent.parent
+        if self.is_production_makr_host:
+            return root / "data" / "drink_mappings.live.csv"
+        return root / "data" / "drink_mappings.csv"
 
     def assert_dispatch_allowed(self) -> None:
         if not self.dispatch_enabled:

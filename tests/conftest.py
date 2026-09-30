@@ -8,6 +8,8 @@ os.environ["ALLOW_PRODUCTION_DISPATCH"] = "false"
 os.environ["TOAST_CLIENT_ID"] = "test"
 os.environ["TOAST_CLIENT_SECRET"] = "test"
 os.environ["MAKR_SHAKR_JWT"] = "test"
+os.environ["MAKR_SHAKR_BASE_URL"] = "https://test-api.makrshakr.app"
+os.environ["MAKR_SHAKR_BAR_ID"] = "669787a5813676690d503eaf"
 os.environ["APP_ENV"] = "test"
 
 from collections.abc import Generator  # noqa: E402
