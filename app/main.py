@@ -17,7 +17,7 @@ async def lifespan(_app: FastAPI):
     init_db()
     db = SessionLocal()
     try:
-        seed_mappings(db, get_settings().mapping_csv_path)
+        seed_mappings(db, production=get_settings().is_production_makr_host)
     finally:
         db.close()
     settings = get_settings()

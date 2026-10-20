@@ -17,7 +17,8 @@ app/                 FastAPI service
   api/               health, mappings, requests, poll
   clients/           Toast + Makr Shakr HTTP
   services/          eligibility, processor, poller
-data/                committed mappings CSV; local sqlite is ignored
+data/                local sqlite only (ignored)
+  mappings live in app/mappings.py — adding a drink is a code change
 tests/
 _docs/               project notes (not the service)
 _work/               API validation notes
@@ -59,3 +60,13 @@ uvicorn app.main:app --reload --port 8080
 | `MAKR_SHAKR_BASE_URL` | `https://test-api.makrshakr.app` | Keep staging until a scheduled live test |
 
 The Olympia robot will not move unless the URL is production **and** `ALLOW_PRODUCTION_DISPATCH=true`.
+
+## On-site mini PC (Windows)
+
+On your laptop:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File onsite\pack.ps1 -WithEnv
+```
+
+Copy `_pack\InsertCoin-Integration` with AnyDesk. On the restaurant PC double-click `onsite\INSTALL.bat`. That one file does install, autostart, and health checks. First-day lookback is 10 minutes.
