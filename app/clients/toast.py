@@ -47,11 +47,23 @@ class ToastClient:
         assert self._token
         return self._token
 
+    def _drop_token(self) -> None:
+        self._token = None
+        self._token_expires = None
+
     def _headers(self) -> dict[str, str]:
         return {
             "Authorization": f"Bearer {self._bearer()}",
             "Toast-Restaurant-External-ID": self.settings.toast_restaurant_guid,
         }
+
+    def _get(self, url: str, params: dict) -> httpx.Response:
+        response = self._http.get(url, headers=self._headers(), params=params)
+        if response.status_code == 401:
+            logger.info("Toast token rejected, logging in again")
+            self._drop_token()
+            response = self._http.get(url, headers=self._headers(), params=params)
+        return response
 
     def health(self) -> dict[str, str]:
         try:
@@ -77,10 +89,9 @@ class ToastClient:
                     "pageSize": 100,
                     "page": page,
                 }
-                response = self._http.get(
+                response = self._get(
                     f"{self.settings.toast_api_host}/orders/v2/ordersBulk",
-                    headers=self._headers(),
-                    params=params,
+                    params,
                 )
                 response.raise_for_status()
                 batch = response.json()

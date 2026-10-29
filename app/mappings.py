@@ -42,6 +42,17 @@ LIVE_DRINKS: list[DrinkMap] = [
     {"toast_name": "Triforce", "toast_item_guid": "d9e7ccb0-5474-4be3-a14a-37fbcd07028e", "makr_shakr_recipe_id": "699e31080e8e7c5a32bb3486", "makr_shakr_name": "Triforce"},
     {"toast_name": "Blackberry Bourbon Smash", "toast_item_guid": "6b9dca8d-858f-4fd6-824a-a9ce7dc41c5e", "makr_shakr_recipe_id": "699e3344150580fec1d9ba53", "makr_shakr_name": "Blackberry Bourbon Smash"},
     {"toast_name": "Master Sword", "toast_item_guid": "f74a8293-283d-4c91-903a-99e118d22ba8", "makr_shakr_recipe_id": "699e353f28b5565aa7e1df1d", "makr_shakr_name": "Master Sword"},
+    {"toast_name": "LVLUP Smash Bandicoot", "toast_item_guid": "21c3024e-9655-43e6-93b3-236e20c6f9af", "makr_shakr_recipe_id": "699e271b28b5565aa7e19f0d", "makr_shakr_name": "Level Up Smash Bandicoot"},
+    {"toast_name": "LVLUP Peachy Princess", "toast_item_guid": "a24aaec8-b19a-456d-8681-4b9d9e68ca0f", "makr_shakr_recipe_id": "699e2d220e8e7c5a32bb1fb7", "makr_shakr_name": "Level Up Peachy Princess"},
+    {"toast_name": "LVLUP Vader", "toast_item_guid": "1610da40-fdcf-46b6-80a3-50ab2570326e", "makr_shakr_recipe_id": "699e2e8428b5565aa7e1b9ff", "makr_shakr_name": "Level Up Vader"},
+    {"toast_name": "LVLUP Blackberry Bourbon Smash", "toast_item_guid": "1a10e28e-d3d4-4b65-bdb7-0b0575b908b7", "makr_shakr_recipe_id": "699e33df28b5565aa7e1d57b", "makr_shakr_name": "Level Up Blackberry Bourbon Smash"},
+    {"toast_name": "LVLUP Triforce", "toast_item_guid": "c886c423-587d-4a1c-aca3-73f80413b2bd", "makr_shakr_recipe_id": "699e31a428b5565aa7e1c9b3", "makr_shakr_name": "Level Up Triforce"},
+    {"toast_name": "LVLUP Master Sword", "toast_item_guid": "b07a3f40-2b7a-4641-b2cd-4f2c2a47a332", "makr_shakr_recipe_id": "699e360c0e8e7c5a32bb589a", "makr_shakr_name": "Level Up Mastersword"},
+    {"toast_name": "Long Island Iced Tea", "toast_item_guid": "97e4ac35-0151-4052-b77e-fed853c400b1", "makr_shakr_recipe_id": "674e499b50f95416951266c0", "makr_shakr_name": "Long Island Iced Tea"},
+    {"toast_name": "Fairy Tonic Potion", "toast_item_guid": "9026547e-ede7-4b1f-aeb9-f62927431978", "makr_shakr_recipe_id": "674e49209354cd22ed3f657d", "makr_shakr_name": "Fairy Tonic Potion"},
+    {"toast_name": "Mai Tai", "toast_item_guid": "dd5e3d9e-5669-496a-ab6e-0d840bddbe4a", "makr_shakr_recipe_id": "6811718b30d821010c6c1401", "makr_shakr_name": "Mai Tai"},
+    {"toast_name": "Tequila Smash Bandicoot", "toast_item_guid": "e4bfc47d-0b92-496b-a595-12ba3bcaaab4", "makr_shakr_recipe_id": "699e28d10e8e7c5a32bb0dca", "makr_shakr_name": "Tequila Smash Bandicoot"},
+    {"toast_name": "Rum Vader", "toast_item_guid": "41b10349-bf2b-4467-8471-292934e20aab", "makr_shakr_recipe_id": "699e2ebc28b5565aa7e1ba7e", "makr_shakr_name": "Rum Vader"},
 ]
 
 

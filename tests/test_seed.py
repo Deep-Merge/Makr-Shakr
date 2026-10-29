@@ -20,6 +20,7 @@ def test_seed_is_idempotent(db):
 def test_seed_updates_to_live_ids(db):
     seed_mappings(db, production=False)
     row = db.query(DrinkMapping).filter(DrinkMapping.toast_name == "Smash Bandicoot").one()
-    assert seed_mappings(db, production=True) == 0
+    assert seed_mappings(db, production=True) == len(LIVE_DRINKS) - len(STAGING_DRINKS)
     db.refresh(row)
     assert row.makr_shakr_recipe_id == LIVE_DRINKS[0]["makr_shakr_recipe_id"]
+    assert db.query(DrinkMapping).count() == len(LIVE_DRINKS)
