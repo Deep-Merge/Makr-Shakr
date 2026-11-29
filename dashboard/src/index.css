@@ -20,23 +20,28 @@
 
 @layer base {
   :root { color-scheme: dark; }
-  html { scroll-behavior: smooth; }
-  html, body, #root { height: 100%; }
+  html, body, #root { min-height: 100%; }
   body {
     @apply bg-ink-950 font-sans text-ink-100 antialiased;
     font-feature-settings: "cv11", "ss01";
-    background-image:
+    text-rendering: optimizeLegibility;
+  }
+  /* Ambient light + film grain live on their own fixed, GPU-composited layers.
+     (A fixed body background forces a full repaint on every scroll frame.) */
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    transform: translateZ(0); will-change: transform;
+    background:
       radial-gradient(1100px 620px at 82% -12%, rgba(var(--gold), 0.075), transparent 62%),
       radial-gradient(900px 520px at -8% 108%, rgba(127, 178, 240, 0.035), transparent 60%),
       linear-gradient(180deg, #07080b 0%, #050608 100%);
-    background-attachment: fixed;
   }
-  /* subtle film grain — gives the dark surfaces a material feel */
   body::before {
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.035;
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.03;
+    transform: translateZ(0); will-change: transform;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  #root { position: relative; z-index: 1; }
+  #root { position: relative; z-index: 2; }
   ::selection { background: rgba(var(--gold), 0.32); color: #fff; }
   * { scrollbar-width: thin; scrollbar-color: #2a303d transparent; }
   *::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -55,10 +60,10 @@
   /* ── Surfaces ────────────────────────────────────────────────────────── */
   .card {
     @apply relative rounded-[22px] border border-white/[0.055] shadow-card;
+    /* Opaque surface: no backdrop blur, so twenty cards cost nothing while scrolling */
     background:
       linear-gradient(180deg, rgba(255,255,255,0.028) 0%, rgba(255,255,255,0.006) 38%, rgba(255,255,255,0) 100%),
-      linear-gradient(180deg, rgba(18,21,29,0.92) 0%, rgba(11,13,18,0.94) 100%);
-    backdrop-filter: blur(14px) saturate(120%);
+      linear-gradient(180deg, #12151c 0%, #0c0e13 100%);
     animation: rise var(--t-slow) var(--ease-lux) both;
     animation-delay: var(--stagger, 0ms);
     transition: transform .5s var(--ease-lux), box-shadow .5s var(--ease-lux), border-color .5s var(--ease-lux);
@@ -111,7 +116,7 @@
 
   /* ── Tables ──────────────────────────────────────────────────────────── */
   .table { @apply w-full text-sm; }
-  .table th { @apply sticky top-0 z-10 bg-ink-850/90 px-4 py-3 text-left text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink-400 backdrop-blur-xl; }
+  .table th { @apply sticky top-0 z-10 bg-ink-850 px-4 py-3 text-left text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink-400; }
   .table td { @apply border-t border-white/[0.035] px-4 py-3.5 align-middle; }
   .table tbody tr { animation: rowIn .55s var(--ease-lux) both; transition: background-color .35s var(--ease-lux); }
   .table tbody tr:hover { background: linear-gradient(90deg, rgba(var(--gold), 0.045), rgba(255,255,255,0.015) 40%, transparent); }
@@ -192,3 +197,24 @@
 /* Slow cinematic drift on hero photography */
 .kenburns { animation: kenburns 28s ease-in-out infinite alternate; transform-origin: 60% 45%; will-change: transform; }
 @keyframes kenburns { from { transform: scale(1.02) translate3d(0,0,0); } to { transform: scale(1.1) translate3d(-1.5%, -1%, 0); } }
+
+/* ── Reveal on scroll ─────────────────────────────────────────────────── */
+.card[data-reveal="pending"] { animation: none; opacity: 0; transform: translateY(28px) scale(.985); }
+.card[data-reveal="shown"] { animation: reveal 1s var(--ease-lux) both; animation-delay: var(--stagger, 0ms); }
+.card[data-reveal="pending"] .recharts-surface,
+.card[data-reveal="pending"] .recharts-pie { animation: none; opacity: 0; }
+@keyframes reveal { from { opacity: 0; transform: translateY(28px) scale(.985); } to { opacity: 1; transform: none; } }
+
+/* ── Inertial scroll (Lenis) ──────────────────────────────────────────── */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+/* nested scroll areas stop at their edges instead of dragging the page */
+.overflow-y-auto, .overflow-auto { overscroll-behavior: contain; }
+
+@media print {
+  .card[data-reveal] { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .card[data-reveal] .recharts-surface { opacity: 1 !important; }
+}

@@ -82,27 +82,64 @@ export function usePresence(open: boolean, exitMs = 300): [boolean, "in" | "out"
  * --stagger delay so a page assembles itself top-to-bottom instead of popping in.
  * Cards that mount later (after data loads) continue the sequence briefly.
  */
-export function useStagger(key: string, step = 55, max = 620) {
+export function useStagger(key: string, step = 60, max = 540) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const root = ref.current;
     if (!root) return;
+    const calm = reducedMotion();
     let i = 0;
     const started = performance.now();
+
+    // Cards below the fold wait, then glide in as they enter the viewport.
+    const io = new IntersectionObserver((entries) => {
+      let n = 0;
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const el = e.target as HTMLElement;
+        el.style.setProperty("--stagger", `${Math.min(n * 80, 320)}ms`); // cards in the same row cascade
+        el.dataset.reveal = "shown";
+        io.unobserve(el);
+        n++;
+      }
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
+
     const assign = () => {
       const fresh = root.querySelectorAll<HTMLElement>(".card:not([data-staggered])");
       const elapsed = performance.now() - started;
       fresh.forEach((el) => {
         el.dataset.staggered = "1";
+        const top = el.getBoundingClientRect().top;
+        if (!calm && elapsed < 1500 && top > window.innerHeight * 0.92) {
+          el.dataset.reveal = "pending";
+          io.observe(el);
+          return;
+        }
         const d = elapsed > 1500 ? 0 : Math.min(max, i * step);
         el.style.setProperty("--stagger", `${d}ms`);
         i++;
       });
     };
+    // Cards left waiting by a previous run of this effect (React StrictMode runs it twice)
+    // must be observed again, or they would stay invisible.
+    root.querySelectorAll<HTMLElement>('.card[data-reveal="pending"]').forEach((el) => io.observe(el));
     assign();
     const mo = new MutationObserver(assign);
     mo.observe(root, { childList: true, subtree: true });
-    return () => mo.disconnect();
+    return () => { mo.disconnect(); io.disconnect(); };
   }, [key, step, max]);
   return ref;
+}
+
+/**
+ * Re-render on an interval — but only the component that calls it. Use for the
+ * small "12s ago" labels so whole pages (and their charts) don't redraw every second.
+ */
+export function useTick(ms: number): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(t);
+  }, [ms]);
+  return now;
 }

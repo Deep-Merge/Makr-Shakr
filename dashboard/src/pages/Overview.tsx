@@ -10,8 +10,8 @@ import { api } from "../data/api";
 import { useApi, useNow } from "../lib/hooks";
 import { byCategory, byDrink, daily, hourly, isProblem, kpis } from "../lib/analytics";
 import { addDays, bdRange, businessDateOf, businessDayRange } from "../lib/time";
-import { fmtAgo, fmtBdLong, fmtBdShort, fmtDuration, fmtHour, fmtMoney, fmtNum, fmtPct, fmtTime } from "../lib/format";
-import { Card, CardHeader, Delta, Dot, DrinkThumb, Empty, ProgressBar, Segmented, SourceBadge, Stat, Skeleton } from "../components/ui";
+import { fmtBdLong, fmtBdShort, fmtDuration, fmtHour, fmtMoney, fmtNum, fmtPct, fmtTime } from "../lib/format";
+import { Card, CardHeader, Delta, Dot, DrinkThumb, Empty, ProgressBar, Segmented, SourceBadge, Stat, Skeleton, Ago } from "../components/ui";
 import { BAR_META, HEALTH_LABEL, HealthDot, MAKR_META, Pill, REQUEST_META, RequestStatusPill, SEVERITY_META } from "../components/status";
 import { CHART, ChartTooltip } from "../components/charts";
 import { CountUp } from "../lib/motion";
@@ -35,7 +35,7 @@ function cutToSameTime(rows: { receivedAt?: string; openedAt?: string }[], bd: s
 }
 
 export default function Overview() {
-  const now = useNow(1000);
+  const now = useNow(15000);
   const todayBd = businessDateOf(new Date(now));
   const lastWeekBd = addDays(todayBd, -7);
   const [range, setRange] = useState<"today" | "week" | "month">("today");
@@ -127,7 +127,7 @@ export default function Overview() {
                 {bar ? <Dot tone={bar.tone} pulse /> : <Skeleton className="h-2.5 w-2.5 rounded-full" />}
                 <div>
                   <div className="text-sm font-semibold text-white">Robot {bar?.label ?? "…"}</div>
-                  <div className="text-xs text-ink-300">{bar?.text ?? "Checking…"}{robot.data && <> · heartbeat {fmtAgo(robot.data.liveCheck, now)}</>}</div>
+                  <div className="text-xs text-ink-300">{bar?.text ?? "Checking…"}{robot.data && <> · heartbeat <Ago at={robot.data.liveCheck} /></>}</div>
                 </div>
               </div>
               <SourceBadge domain="robot" className="backdrop-blur" />
@@ -140,7 +140,7 @@ export default function Overview() {
                     <DrinkThumb src={catalog.data?.find((d) => d.id === nowMixing.drinkId)?.image ?? ""} alt={nowMixing.name} size={44} />
                     <div className="min-w-0">
                       <div className="truncate font-display text-base font-semibold text-white">{nowMixing.name}</div>
-                      <div className="truncate text-xs text-ink-300">{nowMixing.orderName.split(" · ").slice(1).join(" · ")} · started {fmtAgo(nowMixing.updatedAt, now)}</div>
+                      <div className="truncate text-xs text-ink-300">{nowMixing.orderName.split(" · ").slice(1).join(" · ")} · started <Ago at={nowMixing.updatedAt} /></div>
                     </div>
                   </div>
                 ) : <div className="mt-2 text-sm text-ink-300">{robot.data ? "Robot is idle — waiting for the next Toast order." : "…"}</div>}
@@ -179,7 +179,7 @@ export default function Overview() {
                   </div>
                   <div className="text-right">
                     <div className="flex items-center justify-end gap-1.5 text-xs font-medium text-ok"><HealthDot state={chk.state} />{HEALTH_LABEL[chk.state]}</div>
-                    <div className="text-[10px] text-ink-400">{chk.latencyMs ? `${chk.latencyMs} ms · ` : ""}{fmtAgo(chk.checkedAt, now)}</div>
+                    <div className="text-[10px] text-ink-400">{chk.latencyMs ? `${chk.latencyMs} ms · ` : ""}<Ago at={chk.checkedAt} /></div>
                   </div>
                 </div>
               );
@@ -311,7 +311,7 @@ export default function Overview() {
                         <td><div className="flex items-center gap-3">{d && <DrinkThumb src={d.image} alt={q.name} size={34} />}<span className="font-medium text-ink-100">{q.name}</span></div></td>
                         <td className="font-mono text-xs text-ink-300">{q.orderName.split(" · ").slice(1).join(" · ")}</td>
                         <td><Pill tone={m.tone} dot>{m.label}{q.deliveryPosition ? ` · bay ${q.deliveryPosition}` : ""}</Pill></td>
-                        <td className="text-right text-xs tabular-nums text-ink-300">{fmtAgo(q.updatedAt, now)}</td>
+                        <td className="text-right text-xs tabular-nums text-ink-300"><Ago at={q.updatedAt} /></td>
                       </tr>
                     );
                   })}
@@ -329,7 +329,7 @@ export default function Overview() {
               <Link key={a.id} to={a.link ?? "/alerts"} className="flex items-start gap-3 rounded-xl border border-white/[0.05] bg-white/[0.02] px-3 py-2.5 hover:bg-white/[0.04]">
                 <Pill tone={SEVERITY_META[a.severity].tone}>{SEVERITY_META[a.severity].label}</Pill>
                 <div className="min-w-0 flex-1"><div className="truncate text-sm font-medium text-ink-100">{a.title}</div><div className="truncate text-xs text-ink-300">{a.detail}</div></div>
-                <span className="shrink-0 text-[11px] text-ink-400">{fmtAgo(a.at, now)}</span>
+                <span className="shrink-0 text-[11px] text-ink-400"><Ago at={a.at} /></span>
               </Link>
             ))}
             {attention.filter((r) => !openAlerts.some((a) => a.id.endsWith(String(r.id)))).slice(0, 3).map((r) => (

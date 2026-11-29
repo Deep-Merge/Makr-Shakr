@@ -13,6 +13,7 @@ import { businessDateOf } from "../lib/time";
 import { SEVERITY_META, Pill } from "./status";
 import { Dot } from "./ui";
 import { useStagger } from "../lib/motion";
+import { initSmoothScroll, scroller } from "../lib/scroll";
 
 const NAV = [
   { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
@@ -218,15 +219,11 @@ export default function Shell() {
     mappings: (mappings.data ?? []).filter((m) => m.status === "unmapped" || m.status === "pending").length,
     orders: robot.data?.queue.length ?? 0,
   };
-  useEffect(() => { setMobileOpen(false); window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }); }, [loc.pathname]);
+  useEffect(() => initSmoothScroll(), []);
+  useLayoutEffect(() => { setMobileOpen(false); scroller.toTop(); }, [loc.pathname]);
   const pageRef = useStagger(loc.pathname);
   const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const h = () => setScrolled(window.scrollY > 8);
-    h();
-    window.addEventListener("scroll", h, { passive: true });
-    return () => window.removeEventListener("scroll", h);
-  }, []);
+  useEffect(() => scroller.onScroll((y) => setScrolled(y > 8)), []);
 
   return (
     <div className="flex min-h-full">

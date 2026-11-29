@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
 import clsx from "clsx";
 import type { Drink, MakrDrinkStatus, QueueDrink } from "../../data/types";
-import { fmtAgo } from "../../lib/format";
-import { DrinkThumb, Skeleton } from "../../components/ui";
+import { Ago, DrinkThumb, Skeleton } from "../../components/ui";
 import { MAKR_META, Pill } from "../../components/status";
 
 const LANES: { status: MakrDrinkStatus; title: string; sub: string; accent: string }[] = [
@@ -12,7 +11,7 @@ const LANES: { status: MakrDrinkStatus; title: string; sub: string; accent: stri
   { status: "ready", title: "Ready", sub: "Waiting at pickup", accent: "bg-violet" },
 ];
 
-export function QueueBoard({ queue, catalog, now }: { queue: QueueDrink[] | undefined; catalog: Drink[] | undefined; now: number }) {
+export function QueueBoard({ queue, catalog }: { queue: QueueDrink[] | undefined; catalog: Drink[] | undefined; now?: number }) {
   const byId = new Map((catalog ?? []).map((d) => [d.id, d]));
   return (
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -47,7 +46,7 @@ export function QueueBoard({ queue, catalog, now }: { queue: QueueDrink[] | unde
                       {q.status === "ready" && q.deliveryPosition
                         ? <Pill tone={MAKR_META.ready.tone}>Bay {q.deliveryPosition}</Pill>
                         : q.priority && <Pill tone="gold">Priority</Pill>}
-                      <div className="mt-0.5 text-[11px] tabular-nums text-ink-400">{fmtAgo(q.updatedAt, now)}</div>
+                      <div className="mt-0.5 text-[11px] tabular-nums text-ink-400"><Ago at={q.updatedAt} /></div>
                     </div>
                   </Link>
                 );

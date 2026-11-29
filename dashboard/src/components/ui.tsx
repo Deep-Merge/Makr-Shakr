@@ -3,8 +3,10 @@ import clsx from "clsx";
 import { ArrowDownRight, ArrowUpRight, Minus, X } from "lucide-react";
 import type { DataDomain } from "../data/types";
 import { isLive } from "../data/api";
-import { fmtDelta } from "../lib/format";
+import { fmtAgo, fmtDelta } from "../lib/format";
+import { useNow } from "../lib/hooks";
 import { CountUp, usePresence } from "../lib/motion";
+import { scroller } from "../lib/scroll";
 
 export function Card({ className, children, pad = true }: { className?: string; children: ReactNode; pad?: boolean }) {
   return <section className={clsx("card", pad && "card-pad", className)}>{children}</section>;
@@ -203,9 +205,8 @@ export function Drawer({ open, onClose, title, sub, children, width = "max-w-xl"
   useEscape(open, onClose);
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = prev; };
+    scroller.lock();
+    return () => scroller.unlock();
   }, [open]);
   if (!mounted) return null;
   return (
@@ -220,7 +221,7 @@ export function Drawer({ open, onClose, title, sub, children, width = "max-w-xl"
           </div>
           <button className="btn-ghost btn-sm !rounded-full !p-2" onClick={onClose} aria-label="Close"><X size={15} /></button>
         </div>
-        <div className="flex-1 overflow-y-auto px-7 py-6">{children}</div>
+        <div className="flex-1 overflow-y-auto px-7 py-6" data-lenis-prevent>{children}</div>
       </aside>
     </div>
   );
@@ -299,4 +300,10 @@ export function KeyValue({ k, v, mono }: { k: ReactNode; v: ReactNode; mono?: bo
       <span className={clsx("text-right text-ink-100", mono && "font-mono text-xs")}>{v}</span>
     </div>
   );
+}
+
+/** "12s ago" that ticks on its own — the surrounding page does not re-render. */
+export function Ago({ at, every = 1000 }: { at: string | Date; every?: number }) {
+  const now = useNow(every);
+  return <>{fmtAgo(at, now)}</>;
 }

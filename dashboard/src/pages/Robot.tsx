@@ -9,8 +9,8 @@ import { api } from "../data/api";
 import type { HealthCheck, SubsystemStatus } from "../data/types";
 import { useApi, useNow } from "../lib/hooks";
 import { isCounted } from "../lib/analytics";
-import { fmtAgo, fmtDuration, fmtNum, fmtPct, fmtTime } from "../lib/format";
-import { Card, CardHeader, Dot, ErrorNote, KeyValue, PageHeader, Skeleton, SourceBadge, Stat } from "../components/ui";
+import { fmtDuration, fmtNum, fmtPct, fmtTime } from "../lib/format";
+import { Card, CardHeader, Dot, ErrorNote, KeyValue, PageHeader, Skeleton, SourceBadge, Stat, Ago } from "../components/ui";
 import { BAR_META, HEALTH_LABEL, HealthDot, Pill } from "../components/status";
 import { CHART, ChartTooltip } from "../components/charts";
 import { QueueBoard } from "./robot/QueueBoard";
@@ -22,7 +22,7 @@ const BUCKET_MS = 15 * 60_000;
 const BUCKETS = 24; // 6 hours
 
 export default function Robot() {
-  const now = useNow(1000);
+  const now = useNow(15000);
   const minute = Math.floor(now / 60_000);
   const robot = useApi(() => api.robot(), [], { refreshMs: 5000 });
   const health = useApi(() => api.health(), [], { refreshMs: 15000 });
@@ -92,7 +92,7 @@ export default function Robot() {
               <div className="label !text-gold-300">Robot heartbeat</div>
               {snap && hbAge !== null ? (
                 <>
-                  <div className={clsx("mt-1 font-display text-xl font-semibold tabular-nums", hbAge > 60 ? "text-warn" : "text-white")}>{fmtAgo(snap.liveCheck, now)}</div>
+                  <div className={clsx("mt-1 font-display text-xl font-semibold tabular-nums", hbAge > 60 ? "text-warn" : "text-white")}><Ago at={snap.liveCheck} /></div>
                   <div className="text-[11px] text-ink-300">liveCheck · {fmtTime(snap.liveCheck)} · refreshes every 5s</div>
                 </>
               ) : <Skeleton className="mt-2 h-6 w-28" />}
@@ -198,7 +198,7 @@ export default function Robot() {
                       c.state === "ok" ? "text-ok" : c.state === "degraded" ? "text-warn" : c.state === "down" ? "text-bad" : "text-ink-300")}>
                       <HealthDot state={c.state} />{HEALTH_LABEL[c.state]}
                     </div>
-                    <div className="text-[10px] text-ink-400">{c.latencyMs ? `${c.latencyMs} ms · ` : ""}{fmtAgo(c.checkedAt, now)}</div>
+                    <div className="text-[10px] text-ink-400">{c.latencyMs ? `${c.latencyMs} ms · ` : ""}<Ago at={c.checkedAt} /></div>
                   </div>
                 </div>
               );
@@ -235,7 +235,7 @@ export default function Robot() {
               <KeyValue k="Poll interval" v={`${cfg.pollIntervalSec}s`} />
               <KeyValue k="Lookback window" v={`${cfg.lookbackMin} min`} />
               <KeyValue k="Makr Shakr host" v={<span className="break-all">{cfg.makrHost}</span>} mono />
-              <KeyValue k="Last poll" v={cfg.lastPollAt ? `${fmtAgo(cfg.lastPollAt, now)} · ${cfg.lastPollOrders} orders` : "Never"} />
+              <KeyValue k="Last poll" v={cfg.lastPollAt ? <><Ago at={cfg.lastPollAt} /> · {cfg.lastPollOrders} orders</> : "Never"} />
               <KeyValue k="Uptime" v={fmtDuration(cfg.uptimeSec)} />
             </div>
           )}
