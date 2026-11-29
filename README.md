@@ -49,6 +49,19 @@ uvicorn app.main:app --reload --port 8080
 | GET | `/requests` | Dispatch log |
 | POST | `/jobs/poll` | Pull Toast now |
 
+## Owner dashboard
+
+`dashboard/` is the InsertCoin Console (React + Vite). It runs on realistic seed data today; each data area is switched to live data one at a time. See [docs/DASHBOARD_IMPLEMENTATION_PLAN.md](docs/DASHBOARD_IMPLEMENTATION_PLAN.md).
+
+```bash
+cd dashboard
+npm install
+npm run dev          # http://localhost:5173/dashboard/  (proxies /api to :8080)
+npm run build        # then served by the service at /dashboard/
+```
+
+Live today: `GET /api/v1/health`, `/api/v1/mappings`, `/api/v1/requests`. Switch them on in Settings › Data sources.
+
 ## Safety
 
 | Setting | Default | Meaning |

@@ -2,6 +2,10 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
+from collections import deque
+from dataclasses import dataclass
+from datetime import datetime, timezone
 
 from app.clients.makrshakr import MakrShakrClient
 from app.clients.toast import ToastClient
@@ -12,6 +16,17 @@ from app.services.processor import process_order
 logger = logging.getLogger(__name__)
 
 
+@dataclass(frozen=True)
+class PollBeat:
+    """One poll cycle, kept in memory for the dashboard's heartbeat strip."""
+
+    at: datetime
+    ok: bool
+    latency_ms: int
+    orders: int
+    error: str | None = None
+
+
 class OrderPoller:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
@@ -20,6 +35,8 @@ class OrderPoller:
         self._lock = threading.Lock()
         self._toast: ToastClient | None = None
         self._makr: MakrShakrClient | None = None
+        self.started_at = datetime.now(timezone.utc)
+        self.beats: deque[PollBeat] = deque(maxlen=60)
 
     def start(self) -> None:
         if self._thread and self._thread.is_alive():
@@ -69,11 +86,28 @@ class OrderPoller:
             toast, makr = self._clients()
             db = SessionLocal()
             processed = 0
+            started = time.monotonic()
+            orders: list[dict] = []
             try:
                 orders = toast.fetch_orders(self.settings.poll_lookback_minutes)
                 for order in orders:
                     rows = process_order(db, self.settings, makr, order)
                     processed += len(rows)
+            except Exception as exc:
+                self._beat(started, ok=False, orders=len(orders), error=str(exc))
+                raise
             finally:
                 db.close()
+            self._beat(started, ok=True, orders=len(orders))
             return processed
+
+    def _beat(self, started: float, *, ok: bool, orders: int, error: str | None = None) -> None:
+        self.beats.append(
+            PollBeat(
+                at=datetime.now(timezone.utc),
+                ok=ok,
+                latency_ms=int((time.monotonic() - started) * 1000),
+                orders=orders,
+                error=error,
+            )
+        )

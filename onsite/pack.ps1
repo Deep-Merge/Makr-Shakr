@@ -17,6 +17,16 @@ foreach ($item in $copy) {
     Copy-Item $src $dst -Recurse -Force
 }
 
+$dist = Join-Path $Root "dashboard\dist"
+if (Test-Path (Join-Path $dist "index.html")) {
+    $dst = Join-Path $Out "dashboard\dist"
+    New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
+    Copy-Item $dist $dst -Recurse -Force
+    Write-Host "Included dashboard (served at http://127.0.0.1:18080/dashboard/)."
+} else {
+    Write-Host "Dashboard not built - run 'npm run build' in dashboard\ first to include it."
+}
+
 if ($args -contains "-WithEnv" -and (Test-Path (Join-Path $Root ".env"))) {
     Copy-Item (Join-Path $Root ".env") (Join-Path $Out ".env")
     Write-Host "Included .env (do not email this zip)."
