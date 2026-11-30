@@ -122,7 +122,7 @@ export default function Overview() {
       {/* Hero + health */}
       <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <section className="card relative min-h-[320px] overflow-hidden p-0 animate-rise">
-          <Slideshow slides={HERO_SLIDES} interval={7500} indicators indicatorClassName="left-1/2 top-6 -translate-x-1/2" />
+          <Slideshow slides={HERO_SLIDES} interval={7500} indicators controls indicatorClassName="left-1/2 top-6 -translate-x-1/2" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/30 to-ink-950/10" />
           <div className="absolute inset-0 bg-gradient-to-r from-ink-950/70 via-transparent to-transparent" />
           <div className="relative flex h-full min-h-[320px] flex-col justify-between p-5">

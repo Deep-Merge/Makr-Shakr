@@ -1,9 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import clsx from "clsx";
-import { PHOTOS, Slideshow } from "./Slideshow";
-
-const SIDEBAR_SLIDES = [PHOTOS.lounge, PHOTOS.club, PHOTOS.airport, PHOTOS.cheers];
+import { PHOTOS } from "./Slideshow";
 import {
   LayoutDashboard, ListOrdered, Martini, GitCompareArrows, BarChart3, Bot, BellRing, FileText, QrCode, Settings,
   ChevronDown, Bell, Menu, X, MapPin, Clock, Building2, Plus, Check, LogOut,
@@ -96,7 +94,7 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Reco
       </nav>
       <div className="group m-3 overflow-hidden rounded-[20px] ring-1 ring-white/[0.06]">
         <div className="relative h-40">
-          <Slideshow slides={SIDEBAR_SLIDES} interval={6000} />
+          <img src={PHOTOS.lounge.src} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-lux group-hover:scale-[1.04]" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/55 to-transparent" />
           <div className="absolute bottom-4 left-4 right-4">
             <div className="font-serif text-xl font-semibold leading-tight text-white">Great drinks.<br /><span className="italic text-gold-200">Better times.</span></div>
@@ -274,9 +272,6 @@ export default function Shell() {
           maskImage: "radial-gradient(ellipse 75% 85% at 85% 0%,#000 0%,rgba(0,0,0,.5) 45%,transparent 75%)",
           WebkitMaskImage: "radial-gradient(ellipse 75% 85% at 85% 0%,#000 0%,rgba(0,0,0,.5) 45%,transparent 75%)" }} />
       <aside className="no-print sticky top-0 hidden h-screen w-[264px] shrink-0 overflow-hidden border-r border-white/[0.045] bg-gradient-to-b from-ink-950/80 to-black/80 backdrop-blur-xl lg:block">
-        {/* Faint robot photograph behind the logo, fading out down the rail */}
-        <div className="ambient-photo opacity-[0.16]" style={{ backgroundImage: `url(${PHOTOS.casino.src})`, backgroundPosition: "62% 30%",
-          maskImage: "linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 18%,transparent 42%)", WebkitMaskImage: "linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 18%,transparent 42%)" }} />
         <Sidebar counts={counts} />
       </aside>
       {mobileOpen && (

@@ -273,17 +273,23 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kenburns, .slide-kb, .slide-in-kb { animation: none !important; transform: none !important; }
+  .kenburns, .slide-drift { animation: none !important; transform: none !important; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
 
 /* Slow cinematic drift on hero photography */
-/* Slideshow: slow cross-fade + per-slide drift + gold progress */
-.slide-kb { animation: slideKb 9s cubic-bezier(.25,.1,.25,1) forwards; will-change: transform; }
-.slide-in-kb { animation: slideFadeIn 1.8s cubic-bezier(.4,0,.2,1) both, slideKb 9s cubic-bezier(.25,.1,.25,1) forwards; will-change: transform, opacity; }
+/* Slideshow: directional parallax slide + soft fade, slow drift, gold progress */
+.slide-drift { animation: slideDrift 10s cubic-bezier(.25,.1,.25,1) forwards; will-change: transform; }
+.slide-enter-next { animation: slideEnterNext 1.25s cubic-bezier(.22,1,.36,1) both; will-change: transform, opacity, clip-path; }
+.slide-enter-prev { animation: slideEnterPrev 1.25s cubic-bezier(.22,1,.36,1) both; will-change: transform, opacity, clip-path; }
+.slide-exit-next  { animation: slideExitNext 1.25s cubic-bezier(.22,1,.36,1) both; }
+.slide-exit-prev  { animation: slideExitPrev 1.25s cubic-bezier(.22,1,.36,1) both; }
 .slide-progress { width: 0; animation: slideProgress 7s linear forwards; }
-@keyframes slideFadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes slideKb { from { transform: scale(1.02); } to { transform: scale(1.1); } }
+@keyframes slideDrift { from { transform: scale(1.03); } to { transform: scale(1.09); } }
+@keyframes slideEnterNext { from { transform: translateX(7%); opacity: 0; clip-path: inset(0 0 0 18%); } to { transform: none; opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes slideEnterPrev { from { transform: translateX(-7%); opacity: 0; clip-path: inset(0 18% 0 0); } to { transform: none; opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes slideExitNext { from { transform: none; filter: brightness(1); } to { transform: translateX(-4%); filter: brightness(.55); } }
+@keyframes slideExitPrev { from { transform: none; filter: brightness(1); } to { transform: translateX(4%); filter: brightness(.55); } }
 @keyframes slideProgress { to { width: 100%; } }
 
 /* Faint photo ambience behind the sidebar and the page top */

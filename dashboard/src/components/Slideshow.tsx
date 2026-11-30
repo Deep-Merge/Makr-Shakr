@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import clsx from "clsx";
 import { decodeImage } from "../lib/photo";
 
@@ -24,59 +25,91 @@ export interface Slide { src: string; alt: string; pos?: string }
 const ORIGINS = ["30% 40%", "70% 35%", "55% 70%", "35% 65%", "65% 55%"];
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+type Dir = 1 | -1;
+interface Layer { k: number; key: number; dir: Dir | 0 }
+
 /**
- * Cinematic photo slideshow: slow cross-fade, a gentle Ken Burns drift per slide and
- * thin gold progress marks. The next photo is decoded before it is shown (no pop-in),
- * and it pauses while the tab is hidden.
+ * Cinematic photo slideshow.
+ *  - Change: the new photo glides in from the side it comes from (a short parallax
+ *    slide with a soft fade) while the old one eases back and dims underneath.
+ *  - Each photo drifts gently while it is on screen.
+ *  - Optional prev/next buttons and clickable gold progress marks.
+ *  - The next photo is decoded before it is shown; autoplay pauses while the tab is
+ *    hidden or the pointer rests on a control.
  */
-export function Slideshow({ slides, interval = 7000, indicators = false, indicatorClassName = "bottom-5 right-5", className, imgClassName }: {
-  slides: readonly Slide[]; interval?: number; indicators?: boolean; indicatorClassName?: string; className?: string; imgClassName?: string;
+export function Slideshow({ slides, interval = 7000, indicators = false, controls = false, indicatorClassName = "bottom-5 right-5", className }: {
+  slides: readonly Slide[]; interval?: number; indicators?: boolean; controls?: boolean; indicatorClassName?: string; className?: string;
 }) {
-  // Layers keep a stable key for their whole life, so the outgoing photo keeps its
-  // drift while it fades out underneath the incoming one.
-  const [layers, setLayers] = useState<{ k: number; key: number }[]>([{ k: 0, key: 0 }]);
+  const [layers, setLayers] = useState<Layer[]>([{ k: 0, key: 0, dir: 0 }]);
   const seq = useRef(0);
+  const hold = useRef(false);
   const n = slides.length;
   const cur = layers[layers.length - 1];
+
+  const go = useCallback((to: number, dir: Dir) => {
+    const k = ((to % n) + n) % n;
+    decodeImage(slides[k].src).then(() => {
+      setLayers((ls) => {
+        const top = ls[ls.length - 1];
+        if (top.k === k) return ls;
+        return [top, { k, key: ++seq.current, dir }];
+      });
+      decodeImage(slides[(k + dir + n) % n].src);
+    });
+  }, [n, slides]);
 
   useEffect(() => { slides.slice(0, 2).forEach((s) => decodeImage(s.src)); }, [slides]);
   useEffect(() => {
     if (n < 2 || reduced()) return;
-    let alive = true;
     let t: ReturnType<typeof setTimeout>;
     const tick = () => {
-      if (document.hidden) { t = setTimeout(tick, 1000); return; }
-      const next = (cur.k + 1) % n;
-      decodeImage(slides[next].src).then(() => {
-        if (!alive) return;
-        setLayers((ls) => [...ls.slice(-1), { k: next, key: ++seq.current }]);
-        decodeImage(slides[(next + 1) % n].src);
-      });
+      if (document.hidden || hold.current) { t = setTimeout(tick, 800); return; }
+      go(cur.k + 1, 1);
     };
     t = setTimeout(tick, interval);
-    return () => { alive = false; clearTimeout(t); };
-  }, [cur.key, cur.k, n, interval, slides]);
+    return () => clearTimeout(t);
+  }, [cur.key, cur.k, n, interval, go]);
 
-  const drift = `${interval + 2600}ms`;
+  const drift = `${interval + 3000}ms`;
+  const holdOn = () => { hold.current = true; };
+  const holdOff = () => { hold.current = false; };
+  const ctl = "pointer-events-auto grid h-10 w-10 place-items-center rounded-full bg-black/35 text-white/85 ring-1 ring-white/15 backdrop-blur-md transition duration-300 hover:bg-black/55 hover:text-white hover:ring-white/30 active:scale-95";
   return (
-    <div className={clsx("absolute inset-0 overflow-hidden", className)}>
+    <div className={clsx("absolute inset-0 overflow-hidden bg-ink-950", className)}>
       {layers.map((l) => {
         const s = slides[l.k];
         const top = l === cur;
-        const fade = l.key > 0;
+        // The outgoing photo moves the opposite way to the incoming one.
+        const motion = top ? (l.dir === 1 ? "slide-enter-next" : l.dir === -1 ? "slide-enter-prev" : "")
+          : (cur.dir === 1 ? "slide-exit-next" : cur.dir === -1 ? "slide-exit-prev" : "");
         return (
-          <img key={l.key} src={s.src} alt={top ? s.alt : ""} draggable={false} decoding="async"
-            onAnimationEnd={(e) => { if (top && e.animationName === "slideFadeIn") setLayers((ls) => ls.slice(-1)); }}
-            className={clsx("absolute inset-0 h-full w-full object-cover", fade ? "slide-in-kb" : "slide-kb", imgClassName)}
-            style={{ objectPosition: s.pos ?? "50% 50%", transformOrigin: ORIGINS[l.k % ORIGINS.length], animationDuration: fade ? `1.8s, ${drift}` : drift }} />
+          <div key={l.key} className={clsx("absolute inset-0", motion)}
+            onAnimationEnd={(e) => { if (top && e.target === e.currentTarget) setLayers((ls) => ls.slice(-1)); }}>
+            <img src={s.src} alt={top ? s.alt : ""} draggable={false} decoding="async"
+              className="slide-drift absolute inset-0 h-full w-full object-cover"
+              style={{ objectPosition: s.pos ?? "50% 50%", transformOrigin: ORIGINS[l.k % ORIGINS.length], animationDuration: drift }} />
+          </div>
         );
       })}
+
+      {controls && n > 1 && (
+        <div className="pointer-events-none absolute inset-y-0 left-4 right-4 z-[3] flex items-center justify-between">
+          <button type="button" aria-label="Previous photo" className={ctl} onClick={() => go(cur.k - 1, -1)}
+            onPointerEnter={holdOn} onPointerLeave={holdOff}><ChevronLeft size={18} /></button>
+          <button type="button" aria-label="Next photo" className={ctl} onClick={() => go(cur.k + 1, 1)}
+            onPointerEnter={holdOn} onPointerLeave={holdOff}><ChevronRight size={18} /></button>
+        </div>
+      )}
+
       {indicators && n > 1 && (
-        <div className={clsx("absolute z-[2] flex gap-1.5", indicatorClassName)} aria-hidden="true">
+        <div className={clsx("absolute z-[3] flex items-center gap-1", indicatorClassName)}>
           {slides.map((s, k) => (
-            <span key={s.src} className="h-[3px] w-6 overflow-hidden rounded-full bg-white/20">
-              {k === cur.k && <span key={cur.key} className="slide-progress block h-full rounded-full bg-gold-300" style={{ animationDuration: `${interval}ms` }} />}
-            </span>
+            <button key={s.src} type="button" aria-label={`Photo ${k + 1} of ${n}`} aria-current={k === cur.k ? "true" : undefined}
+              onClick={() => k !== cur.k && go(k, k > cur.k ? 1 : -1)} className="group/dot grid h-5 place-items-center px-0.5">
+              <span className={clsx("block h-[3px] overflow-hidden rounded-full bg-white/25 transition-all duration-500 ease-lux group-hover/dot:bg-white/45", k === cur.k ? "w-8" : "w-4")}>
+                {k === cur.k && <span key={cur.key} className="slide-progress block h-full rounded-full bg-gold-300" style={{ animationDuration: `${interval}ms` }} />}
+              </span>
+            </button>
           ))}
         </div>
       )}
