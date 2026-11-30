@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search } from "lucide-react";
 import { usePresence } from "../lib/motion";
+import { useLocalState } from "../lib/hooks";
 
 // ─── Popover ───────────────────────────────────────────────────────────────
 
@@ -283,15 +284,18 @@ export function DatePicker({ value, onChange, min, max, today, ariaLabel = "Date
 
 // ─── Pagination ────────────────────────────────────────────────────────────
 
-/** Page state that resets to page 1 when `resetKey` changes and stays in range. */
-export function usePagination<T>(items: T[], resetKey: unknown, initialSize = 25) {
+/**
+ * Page state that resets to page 1 when `resetKey` changes and stays in range.
+ * The rows-per-page choice is remembered per table (localStorage `ic.rows.<table>`).
+ */
+export function usePagination<T>(items: T[], resetKey: unknown, table: string, defaultSize = 25) {
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(initialSize);
+  const [size, setSize] = useLocalState<number>(`ic.rows.${table}`, defaultSize);
   useEffect(() => { setPage(1); }, [resetKey, size]); // eslint-disable-line react-hooks/exhaustive-deps
   const pages = Math.max(1, Math.ceil(items.length / size));
   const cur = Math.min(page, pages);
   const slice = useMemo(() => items.slice((cur - 1) * size, cur * size), [items, cur, size]);
-  return { page: cur, pages, size, setPage, setSize, slice, total: items.length };
+  return { page: cur, pages, size, setPage, setSize, slice, total: items.length, defaultSize };
 }
 
 function pageList(page: number, pages: number): (number | "…")[] {
@@ -305,11 +309,15 @@ function pageList(page: number, pages: number): (number | "…")[] {
   return out;
 }
 
-export function Pagination({ page, pages, size, total, setPage, setSize, sizes = [10, 25, 50, 100], noun = "rows", onPageChange }: {
+/**
+ * Page bar under a table. Hidden while everything fits on one page at the default
+ * size, so short tables stay clean; appears by itself once a table grows.
+ */
+export function Pagination({ page, pages, size, total, setPage, setSize, defaultSize = 25, sizes = [10, 25, 50, 100], noun = "rows", onPageChange }: {
   page: number; pages: number; size: number; total: number; setPage: (p: number) => void; setSize: (s: number) => void;
-  sizes?: number[]; noun?: string; onPageChange?: () => void;
+  defaultSize?: number; sizes?: number[]; noun?: string; onPageChange?: () => void;
 }) {
-  if (total === 0) return null;
+  if (total <= Math.min(size, defaultSize)) return null;
   const go = (p: number) => { setPage(Math.max(1, Math.min(pages, p))); onPageChange?.(); };
   const from = (page - 1) * size + 1, to = Math.min(total, page * size);
   const navBtn = "grid h-8 w-8 place-items-center rounded-lg text-ink-300 transition hover:bg-white/[0.06] hover:text-white disabled:pointer-events-none disabled:opacity-25";

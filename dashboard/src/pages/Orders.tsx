@@ -74,7 +74,7 @@ export default function Orders() {
     });
   }, [rows, bucket, q, drinkId, drinks]);
 
-  const pager = usePagination(filtered, `${bd}|${bucket}|${q}|${drinkId}`, 25);
+  const pager = usePagination(filtered, `${bd}|${bucket}|${q}|${drinkId}`, "orders");
   const tableTop = useRef<HTMLDivElement>(null);
   const toTableTop = useCallback(() => {
     const el = tableTop.current;

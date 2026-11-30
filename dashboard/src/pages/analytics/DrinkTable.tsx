@@ -5,6 +5,7 @@ import type { DrinkStat } from "../../lib/analytics";
 import { downloadFile, toCsv } from "../../lib/analytics";
 import { fmtDelta, fmtDuration, fmtMoney, fmtNum, fmtPct } from "../../lib/format";
 import { Delta, DrinkThumb, Empty } from "../../components/ui";
+import { Pagination, usePagination } from "../../components/controls";
 import { CHART, Sparkline } from "../../components/charts";
 import { CATEGORY_COLORS } from "../../data/seed/catalog";
 
@@ -35,6 +36,8 @@ export function DrinkTable({ rows, hasPrev, periodLabel, fileStem }: { rows: Dri
       return (va < vb ? -1 : va > vb ? 1 : 0) * sort.dir;
     });
   }, [rows, sort, hasPrev]);
+
+  const pager = usePagination(sorted, `${sort.key}|${sort.dir}|${periodLabel}`, "drinks");
 
   const onSort = (key: SortKey) =>
     setSort((s) => (s.key === key ? { key, dir: (s.dir * -1) as 1 | -1 } : { key, dir: key === "name" || key === "category" ? 1 : -1 }));
@@ -79,7 +82,7 @@ export function DrinkTable({ rows, hasPrev, periodLabel, fileStem }: { rows: Dri
             </tr>
           </thead>
           <tbody>
-            {sorted.map((r) => (
+            {pager.slice.map((r) => (
               <tr key={r.drinkId}>
                 <td>
                   <div className="flex items-center gap-3">
@@ -110,6 +113,7 @@ export function DrinkTable({ rows, hasPrev, periodLabel, fileStem }: { rows: Dri
           </tbody>
         </table>
       </div>
+      <Pagination {...pager} noun="drinks" />
     </>
   );
 }

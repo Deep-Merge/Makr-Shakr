@@ -9,6 +9,7 @@ import { byDrink, isCounted } from "../lib/analytics";
 import { addDays, bdRange, businessDateOf } from "../lib/time";
 import { fmtMoney, fmtNum, fmtPct } from "../lib/format";
 import { CardHeader, DrinkThumb, Empty, ErrorNote, PageHeader, Segmented, Skeleton, Stat, Toggle } from "../components/ui";
+import { Pagination, usePagination } from "../components/controls";
 import { Sparkline } from "../components/charts";
 import { DrinkModal } from "./menu/DrinkModal";
 import { categoryStyle, EMPTY_SALES, type DrinkSales } from "./menu/shared";
@@ -72,6 +73,7 @@ export default function Menu() {
       return s(b).units - s(a).units;
     });
   }, [drinks, cat, search, sort, salesById]);
+  const pager = usePagination(shown, `${cat}|${search}|${sort}`, "menu");
 
   const totals = useMemo(() => {
     let units = 0, revenue = 0;
@@ -184,7 +186,7 @@ export default function Menu() {
             <table className="table min-w-[860px]">
               <thead><tr><th>Drink</th><th>Category</th><th className="text-right">Price</th><th className="text-right">ABV</th><th className="text-right">Units · 30d</th><th className="text-right">Revenue · 30d</th><th className="w-32">Last 14 days</th><th className="text-right">On robot menu</th></tr></thead>
               <tbody>
-                {shown.map((d) => {
+                {pager.slice.map((d) => {
                   const s = salesById.get(d.id) ?? EMPTY_SALES;
                   const en = isEnabled(d);
                   return (
@@ -214,6 +216,7 @@ export default function Menu() {
               </tbody>
             </table>
           </div>
+          <Pagination {...pager} noun="drinks" />
         </section>
       )}
 

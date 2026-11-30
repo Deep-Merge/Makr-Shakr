@@ -9,6 +9,7 @@ import type { AuditEvent, MappingRow, MappingStatus } from "../data/types";
 import { useApi, useNow } from "../lib/hooks";
 import { fmtAgo, fmtDateTime, fmtNum, shortGuid } from "../lib/format";
 import { Card, CardHeader, Empty, ErrorNote, Modal, PageHeader, Segmented, Skeleton, Stat } from "../components/ui";
+import { Pagination, usePagination } from "../components/controls";
 import { MAPPING_META, Pill } from "../components/status";
 import { AssignDrawer } from "./mappings/AssignDrawer";
 
@@ -58,6 +59,7 @@ export default function Mappings() {
       .filter((r) => !q || [r.toastName, r.toastItemGuid, r.recipeName ?? "", r.recipeId ?? "", r.menuGroup].some((s) => s.toLowerCase().includes(q)))
       .sort((a, b) => order[a.status] - order[b.status] || b.ordersLast30d - a.ordersLast30d);
   }, [rows, filter, search]);
+  const pager = usePagination(shown, `${filter}|${search}`, "mappings");
 
   const trail = useMemo(() => (audit.data ?? []).filter((a) => a.action.startsWith("mapping.") || a.action === "deploy"), [audit.data]);
 
@@ -189,7 +191,7 @@ export default function Mappings() {
                   <tr><th>Toast item</th><th className="w-8" /><th>Makr Shakr recipe</th><th>Status</th><th className="text-right">Orders · 30d</th><th>Last ordered</th><th>Updated</th><th className="text-right">Actions</th></tr>
                 </thead>
                 <tbody>
-                  {shown.map((r) => (
+                  {pager.slice.map((r) => (
                     <tr key={r.toastItemGuid} className={clsx(r.status === "disabled" && "opacity-60")}>
                       <td>
                         <div className="font-medium text-ink-100">{r.toastName}</div>
@@ -231,6 +233,7 @@ export default function Mappings() {
               </table>
             )}
           </div>
+          <Pagination {...pager} noun="items" />
         </Card>
 
         {/* Audit trail */}
