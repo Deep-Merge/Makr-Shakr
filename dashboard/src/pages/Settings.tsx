@@ -14,6 +14,7 @@ import { Card, CardHeader, ErrorNote, KeyValue, Modal, PageHeader, Segmented, Sk
 import { Pill } from "../components/status";
 import type { IntegrationConfig, Role } from "../data/types";
 import { DataSources } from "./settings/DataSources";
+import { SectionNav } from "../components/SectionNav";
 
 const APP_VERSION = "0.1.0";
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -82,15 +83,7 @@ export default function Settings() {
       <PageHeader title="Settings" sub="Venue profile, integration, people and the sample → live data switch" />
 
       <div className="grid gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
-        <nav className="no-print hidden lg:block">
-          <div className="sticky top-24 space-y-1">
-            {SECTIONS.map((s) => (
-              <a key={s.id} href={`#${s.id}`} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-ink-300 transition hover:bg-white/[0.04] hover:text-ink-100">
-                <s.icon size={15} /> {s.label}
-              </a>
-            ))}
-          </div>
-        </nav>
+        <SectionNav sections={SECTIONS} />
 
         <div className="min-w-0 space-y-6">
           {/* ─── Venue ─── */}

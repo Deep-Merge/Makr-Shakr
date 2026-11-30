@@ -152,7 +152,7 @@ function Notifications() {
   }, []);
   return (
     <div className="relative" ref={ref}>
-      <button className="btn-ghost relative !overflow-visible !rounded-xl !p-2.5" onClick={() => setOpen(!open)} aria-label={`Notifications${open_.length ? ` (${open_.length})` : ""}`}>
+      <button className="btn-ghost no-sheen relative !overflow-visible !rounded-xl !p-2.5" onClick={() => setOpen(!open)} aria-label={`Notifications${open_.length ? ` (${open_.length})` : ""}`}>
         <Bell size={17} />
         {open_.length > 0 && (
           <span className="absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-bad px-1 text-[10px] font-bold leading-none tabular-nums text-white shadow-[0_2px_8px_-2px_rgba(248,113,113,.7)] ring-2 ring-[#07080b]">
