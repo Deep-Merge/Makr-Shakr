@@ -78,6 +78,8 @@ export default function Overview() {
 
   const top = useMemo(() => (today.data && catalog.data ? byDrink(today.data.requests, catalog.data).slice(0, 6) : []), [today.data, catalog.data]);
   const cats = useMemo(() => (today.data && catalog.data ? byCategory(today.data.requests, catalog.data) : []), [today.data, catalog.data]);
+  // Loaded but empty (e.g. before the bar opens) must show an empty state, not a skeleton forever.
+  const todayLoaded = !!(today.data && catalog.data);
   // Unmapped items are summarised by the mapping alert; list only per-drink dispatch problems here.
   const attention = useMemo(() => (today.data?.requests ?? []).filter((r) => isProblem(r) && r.status !== "UNMAPPED").slice(0, 5), [today.data]);
   const openAlerts = (alerts.data ?? []).filter((a) => !a.resolvedAt && a.severity !== "info");
@@ -244,7 +246,8 @@ export default function Overview() {
           <CardHeader title="Top cocktails" sub="Today, by drinks made" icon={<Trophy size={16} />} domain="sales"
             right={<Link to="/analytics" className="text-xs text-gold-300 hover:underline">All drinks</Link>} />
           <div className="space-y-2.5">
-            {!top.length && Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12" />)}
+            {!todayLoaded && Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12" />)}
+            {todayLoaded && !top.length && <Empty icon={<Trophy size={20} />} title="No drinks yet today" sub="Today's top cocktails appear here after the first robot drink." />}
             {top.map((d, i) => (
               <div key={d.drinkId} className="flex items-center gap-3">
                 <div className={clsx("grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold",
@@ -291,7 +294,9 @@ export default function Overview() {
                 ))}
               </div>
             </>
-          ) : <Skeleton className="h-60" />}
+          ) : todayLoaded
+            ? <Empty icon={<PieIcon size={20} />} title="No drinks yet today" sub="The category mix fills in as robot drinks are made." />
+            : <Skeleton className="h-60" />}
         </Card>
       </div>
 
