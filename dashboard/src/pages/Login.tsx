@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import clsx from "clsx";
+import { PHOTOS, Slideshow } from "../components/Slideshow";
+
+const LOGIN_SLIDES = [PHOTOS.gripper, PHOTOS.casino, PHOTOS.cheers, PHOTOS.crowd, PHOTOS.insertcoin];
 import { ArrowRight, Eye, EyeOff, Lock, Mail, Sparkles, Loader2, ShieldCheck, Radio, LineChart, GitCompareArrows } from "lucide-react";
 import { AuthError, signIn, useSession } from "../data/auth";
 import { sourceOf } from "../data/sources";
@@ -85,8 +88,7 @@ export default function Login() {
     <div className="flex min-h-screen bg-ink-950">
       {/* ── Brand side ─────────────────────────────────────────── */}
       <aside className="relative hidden w-[56%] overflow-hidden lg:block">
-        <img src={`${import.meta.env.BASE_URL}images/brand/makr-shakr-robot.jpg`} alt="The Makr Shakr robotic bartender at InsertCoin"
-          className="kenburns absolute inset-0 h-full w-full object-cover" />
+        <Slideshow slides={LOGIN_SLIDES} interval={6500} indicators />
         <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-black/10 to-ink-950" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-black/40" />
         <div className="relative flex h-full flex-col justify-between p-12 xl:p-16">

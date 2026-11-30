@@ -1,6 +1,9 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
+import { PHOTOS, Slideshow } from "../components/Slideshow";
+
+const ROBOT_SLIDES = [PHOTOS.cheers, PHOTOS.prototype, PHOTOS.club, PHOTOS.insertcoin];
 import {
   Activity, AlertTriangle, Bot, Cpu, Gauge, Info, Layers, Martini, PlugZap, Server, ShieldCheck, ShoppingBag, Timer, TrendingUp,
 } from "lucide-react";
@@ -67,8 +70,7 @@ export default function Robot() {
 
       {/* Hero */}
       <section className="card relative min-h-[260px] overflow-hidden p-0 animate-rise">
-        <img src={`${import.meta.env.BASE_URL}images/brand/makr-shakr-robot.jpg`} alt="Makr Shakr robotic bar at InsertCoin"
-          className="kenburns absolute inset-0 h-full w-full object-cover" />
+        <Slideshow slides={ROBOT_SLIDES} interval={7000} indicators indicatorClassName="left-1/2 top-6 -translate-x-1/2" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-ink-950/10" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink-950/80 via-ink-950/20 to-transparent" />
         <div className="relative flex h-full min-h-[260px] flex-col justify-between gap-6 p-5">

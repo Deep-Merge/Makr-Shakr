@@ -273,11 +273,22 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kenburns { animation: none !important; transform: none !important; }
+  .kenburns, .slide-kb, .slide-in-kb { animation: none !important; transform: none !important; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
 
 /* Slow cinematic drift on hero photography */
+/* Slideshow: slow cross-fade + per-slide drift + gold progress */
+.slide-kb { animation: slideKb 9s cubic-bezier(.25,.1,.25,1) forwards; will-change: transform; }
+.slide-in-kb { animation: slideFadeIn 1.8s cubic-bezier(.4,0,.2,1) both, slideKb 9s cubic-bezier(.25,.1,.25,1) forwards; will-change: transform, opacity; }
+.slide-progress { width: 0; animation: slideProgress 7s linear forwards; }
+@keyframes slideFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideKb { from { transform: scale(1.02); } to { transform: scale(1.1); } }
+@keyframes slideProgress { to { width: 100%; } }
+
+/* Faint photo ambience behind the sidebar and the page top */
+.ambient-photo { position: absolute; inset: 0; background-size: cover; pointer-events: none; }
+
 .kenburns { animation: kenburns 28s ease-in-out infinite alternate; transform-origin: 60% 45%; will-change: transform; }
 @keyframes kenburns { from { transform: scale(1.02) translate3d(0,0,0); } to { transform: scale(1.1) translate3d(-1.5%, -1%, 0); } }
 

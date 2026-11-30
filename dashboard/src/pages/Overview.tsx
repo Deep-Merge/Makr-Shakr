@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
+import { PHOTOS, Slideshow } from "../components/Slideshow";
+
+const HERO_SLIDES = [PHOTOS.insertcoin, PHOTOS.casino, PHOTOS.crowd, PHOTOS.lounge];
 import {
   Martini, DollarSign, Receipt, Timer, Flame, ArrowRight, Activity, Bot, ShoppingBag, Server, PlugZap, Trophy, PieChart as PieIcon,
   ListOrdered, AlertTriangle, Sparkles,
@@ -119,8 +122,7 @@ export default function Overview() {
       {/* Hero + health */}
       <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <section className="card relative min-h-[320px] overflow-hidden p-0 animate-rise">
-          <img src={`${import.meta.env.BASE_URL}images/brand/makr-shakr-robot.jpg`} alt="Makr Shakr robotic bar at InsertCoin"
-            className="kenburns absolute inset-0 h-full w-full object-cover" />
+          <Slideshow slides={HERO_SLIDES} interval={7500} indicators indicatorClassName="left-1/2 top-6 -translate-x-1/2" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/30 to-ink-950/10" />
           <div className="absolute inset-0 bg-gradient-to-r from-ink-950/70 via-transparent to-transparent" />
           <div className="relative flex h-full min-h-[320px] flex-col justify-between p-5">

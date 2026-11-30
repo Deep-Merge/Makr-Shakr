@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import clsx from "clsx";
+import { PHOTOS, Slideshow } from "./Slideshow";
+
+const SIDEBAR_SLIDES = [PHOTOS.lounge, PHOTOS.club, PHOTOS.airport, PHOTOS.cheers];
 import {
   LayoutDashboard, ListOrdered, Martini, GitCompareArrows, BarChart3, Bot, BellRing, FileText, QrCode, Settings,
   ChevronDown, Bell, Menu, X, MapPin, Clock, Building2, Plus, Check, LogOut,
@@ -55,7 +58,7 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Reco
     setInd(el ? { top: el.offsetTop, height: el.offsetHeight } : null);
   }, [loc.pathname]);
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative z-[1] flex h-full flex-col">
       <div className="px-4 pb-8 pt-7"><Logo /></div>
       <div className="px-6 pb-2 text-[9.5px] font-semibold uppercase tracking-[0.3em] text-ink-500">Console</div>
       <nav ref={navRef} className="relative flex-1 space-y-0.5 overflow-y-auto px-3">
@@ -93,7 +96,7 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Reco
       </nav>
       <div className="group m-3 overflow-hidden rounded-[20px] ring-1 ring-white/[0.06]">
         <div className="relative h-40">
-          <img src={`${import.meta.env.BASE_URL}images/brand/bar-ambience-2.jpg`} alt="" className="absolute inset-0 h-full w-full object-cover duration-700 group-hover:scale-105" />
+          <Slideshow slides={SIDEBAR_SLIDES} interval={6000} />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/55 to-transparent" />
           <div className="absolute bottom-4 left-4 right-4">
             <div className="font-serif text-xl font-semibold leading-tight text-white">Great drinks.<br /><span className="italic text-gold-200">Better times.</span></div>
@@ -265,7 +268,15 @@ export default function Shell() {
   return (
     <div className="flex min-h-full">
       <div key={"progress" + loc.pathname} className="route-progress no-print" />
-      <aside className="no-print sticky top-0 hidden h-screen w-[264px] shrink-0 border-r border-white/[0.045] bg-gradient-to-b from-ink-950/80 to-black/80 backdrop-blur-xl lg:block">
+      {/* Page ambience: a faint robot-bar photograph glowing from the top right, behind everything */}
+      <div aria-hidden className="ambient-photo no-print !fixed -z-10 !left-auto h-[640px] w-[min(1100px,70vw)] opacity-[0.085]"
+        style={{ backgroundImage: `url(${PHOTOS.crowd.src})`, backgroundPosition: "50% 30%",
+          maskImage: "radial-gradient(ellipse 75% 85% at 85% 0%,#000 0%,rgba(0,0,0,.5) 45%,transparent 75%)",
+          WebkitMaskImage: "radial-gradient(ellipse 75% 85% at 85% 0%,#000 0%,rgba(0,0,0,.5) 45%,transparent 75%)" }} />
+      <aside className="no-print sticky top-0 hidden h-screen w-[264px] shrink-0 overflow-hidden border-r border-white/[0.045] bg-gradient-to-b from-ink-950/80 to-black/80 backdrop-blur-xl lg:block">
+        {/* Faint robot photograph behind the logo, fading out down the rail */}
+        <div className="ambient-photo opacity-[0.16]" style={{ backgroundImage: `url(${PHOTOS.casino.src})`, backgroundPosition: "62% 30%",
+          maskImage: "linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 18%,transparent 42%)", WebkitMaskImage: "linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 18%,transparent 42%)" }} />
         <Sidebar counts={counts} />
       </aside>
       {mobileOpen && (
