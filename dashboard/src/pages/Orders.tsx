@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import clsx from "clsx";
 import { ChevronLeft, ChevronRight, Download, ListOrdered, RefreshCw, Search, X } from "lucide-react";
@@ -10,7 +10,8 @@ import { downloadFile, orderToDeliverySec, toCsv } from "../lib/analytics";
 import { fmtAgo, fmtBdLong, fmtDuration, fmtTime, shortGuid } from "../lib/format";
 import { Card, CardHeader, DrinkThumb, Empty, ErrorNote, PageHeader, Skeleton } from "../components/ui";
 import { RequestStatusPill } from "../components/status";
-import { RequestDrawer } from "./orders/RequestDrawer";
+import { RequestModal } from "./orders/RequestModal";
+import { DatePicker, Pagination, Select, usePagination } from "../components/controls";
 
 type Bucket = "all" | "progress" | "delivered" | "attention" | "cancelled";
 
@@ -22,7 +23,6 @@ const BUCKETS: { key: Bucket; label: string; statuses: RequestStatus[] | null; t
   { key: "cancelled", label: "Cancelled", statuses: ["CANCELLED"], tone: "bg-ink-400" },
 ];
 
-const PAGE = 100;
 const ref = (r: RobotRequest) => r.orderName.split(" · ").slice(1).join(" · ");
 
 export default function Orders() {
@@ -33,7 +33,6 @@ export default function Orders() {
   const [bucket, setBucket] = useState<Bucket>("all");
   const [q, setQ] = useState("");
   const [drinkId, setDrinkId] = useState("");
-  const [shown, setShown] = useState(PAGE);
   const [params, setParams] = useSearchParams();
   const focusId = params.get("focus") ? Number(params.get("focus")) : null;
 
@@ -54,7 +53,6 @@ export default function Orders() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusId, reqs.data]);
 
-  useEffect(() => { setShown(PAGE); }, [bd, bucket, q, drinkId]);
 
   const rows = reqs.data ?? [];
   const counts = useMemo(() => {
@@ -76,9 +74,47 @@ export default function Orders() {
     });
   }, [rows, bucket, q, drinkId, drinks]);
 
+  const pager = usePagination(filtered, `${bd}|${bucket}|${q}|${drinkId}`, 25);
+  const tableTop = useRef<HTMLDivElement>(null);
+  const toTableTop = useCallback(() => {
+    const el = tableTop.current;
+    if (el && el.getBoundingClientRect().top < 72) window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 88, behavior: "smooth" });
+  }, []);
+  const perDrink = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const r of rows) if (r.drinkId) m.set(r.drinkId, (m.get(r.drinkId) ?? 0) + 1);
+    return m;
+  }, [rows]);
+  const drinkOptions = useMemo(() => [
+    { value: "", label: "All drinks", hint: rows.length ? String(rows.length) : undefined },
+    ...(catalog.data ?? []).slice().sort((a, b) => a.displayName.localeCompare(b.displayName)).map((d) => ({
+      value: d.id, label: d.displayName, hint: perDrink.get(d.id) ? String(perDrink.get(d.id)) : undefined,
+      icon: <DrinkThumb src={d.image} alt="" size={22} className="!rounded-md" />,
+    })),
+  ], [catalog.data, perDrink, rows.length]);
+
   const selected = focusId !== null ? rows.find((r) => r.id === focusId) ?? null : null;
-  const open = (id: number) => { const p = new URLSearchParams(params); p.set("focus", String(id)); setParams(p, { replace: true }); };
-  const close = () => { const p = new URLSearchParams(params); p.delete("focus"); setParams(p, { replace: true }); };
+  // Stable handlers (via a ref to the latest params) so memoised rows never redraw
+  // when the modal opens, closes or steps.
+  const paramsRef = useRef(params);
+  paramsRef.current = params;
+  const open = useCallback((id: number) => { const p = new URLSearchParams(paramsRef.current); p.set("focus", String(id)); setParams(p, { replace: true }); }, [setParams]);
+  const close = useCallback(() => { const p = new URLSearchParams(paramsRef.current); p.delete("focus"); setParams(p, { replace: true }); }, [setParams]);
+
+  // Prev/next walk the filtered list (wrapping); the focused row may sit outside it.
+  const nav = useMemo(() => filtered.length ? filtered : rows, [filtered, rows]);
+  const navIdx = selected ? nav.findIndex((r) => r.id === selected.id) : -1;
+  const step = useCallback((d: number) => {
+    if (navIdx < 0 || nav.length < 2) return;
+    open(nav[(navIdx + d + nav.length) % nav.length].id);
+  }, [navIdx, nav, open]);
+  const onPrev = useCallback(() => step(-1), [step]);
+  const onNext = useCallback(() => step(1), [step]);
+  const preload = useMemo(() => {
+    if (navIdx < 0) return undefined;
+    return [-1, 1, 2].map((d) => nav[(navIdx + d + nav.length) % nav.length])
+      .map((r) => (r.drinkId && drinks.get(r.drinkId)?.image) || "").filter(Boolean);
+  }, [navIdx, nav, drinks]);
 
   function exportCsv() {
     const data = filtered.map((r) => ({
@@ -102,8 +138,7 @@ export default function Orders() {
           <>
             <div className="flex items-center gap-1 rounded-xl border border-white/[0.07] bg-ink-900/70 p-0.5">
               <button className="btn btn-sm text-ink-200 hover:text-white" onClick={() => setBd(addDays(bd, -1))} aria-label="Previous day"><ChevronLeft size={16} /></button>
-              <input type="date" className="input !w-[150px] !border-0 !bg-transparent !py-1 text-center" value={bd} max={todayBd}
-                onChange={(e) => e.target.value && setBd(e.target.value > todayBd ? todayBd : e.target.value)} aria-label="Business date" />
+              <DatePicker bare value={bd} max={todayBd} today={todayBd} onChange={setBd} ariaLabel="Business date" />
               <button className="btn btn-sm text-ink-200 hover:text-white" onClick={() => setBd(addDays(bd, 1))} disabled={isToday} aria-label="Next day"><ChevronRight size={16} /></button>
             </div>
             {!isToday && <button className="btn-ghost" onClick={() => setBd(todayBd)}>Today</button>}
@@ -131,6 +166,7 @@ export default function Orders() {
         </div>
       </div>
 
+      <div ref={tableTop} />
       <Card pad={false}>
         <div className="card-pad pb-4">
           <CardHeader title="Robot requests" sub={reqs.data ? `${filtered.length} of ${rows.length} drinks` : "Loading…"} icon={<ListOrdered size={16} />} domain="requests" />
@@ -140,10 +176,7 @@ export default function Orders() {
               <input className="input !pl-9 !pr-9" placeholder="Search drink, check #, server, table, Toast GUID, Makr drink id…" value={q} onChange={(e) => setQ(e.target.value)} />
               {q && <button className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-ink-400 hover:text-ink-100" onClick={() => setQ("")} aria-label="Clear search"><X size={14} /></button>}
             </div>
-            <select className="input sm:!w-56" value={drinkId} onChange={(e) => setDrinkId(e.target.value)} aria-label="Filter by drink">
-              <option value="">All drinks</option>
-              {(catalog.data ?? []).slice().sort((a, b) => a.displayName.localeCompare(b.displayName)).map((d) => <option key={d.id} value={d.id}>{d.displayName}</option>)}
-            </select>
+            <div className="sm:w-64"><Select ariaLabel="Filter by drink" value={drinkId} onChange={setDrinkId} options={drinkOptions} menuWidth={300} align="end" /></div>
           </div>
         </div>
 
@@ -165,46 +198,46 @@ export default function Orders() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.slice(0, shown).map((r) => {
-                  const d = r.drinkId ? drinks.get(r.drinkId) : undefined;
-                  const dur = orderToDeliverySec(r);
-                  return (
-                    <tr key={r.id} className="cursor-pointer" onClick={() => open(r.id)}>
-                      <td className="whitespace-nowrap text-xs tabular-nums text-ink-300">{fmtTime(r.receivedAt)}</td>
-                      <td>
-                        <div className="flex min-w-[180px] items-center gap-3">
-                          {d ? <DrinkThumb src={d.image} alt={d.displayName} size={36} /> : <div className="h-9 w-9 shrink-0 rounded-xl bg-white/[0.04] ring-1 ring-white/10" />}
-                          <div className="min-w-0">
-                            <div className="truncate font-medium text-ink-100">{d?.displayName ?? r.toastItemName}</div>
-                            {r.unitIndex > 1 && <div className="text-[11px] text-ink-400">unit {r.unitIndex}</div>}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="whitespace-nowrap">
-                        <div className="text-ink-100">#{r.toastCheckNumber} <span className="text-ink-400">· {r.table}</span></div>
-                        <div className="text-[11px] text-ink-400">{r.server} · <span className="font-mono">{ref(r) || shortGuid(r.toastOrderGuid)}</span></div>
-                      </td>
-                      <td className="hidden font-mono text-xs text-ink-300 lg:table-cell" title={r.recipeId ?? ""}>{r.recipeId ? `…${r.recipeId.slice(-8)}` : "—"}</td>
-                      <td><RequestStatusPill status={r.status} /></td>
-                      <td className={clsx("hidden text-right tabular-nums md:table-cell", r.attempts > 1 ? "text-warn" : "text-ink-300")}>{r.attempts}</td>
-                      <td className="whitespace-nowrap text-right tabular-nums text-ink-200">{dur !== null ? fmtDuration(dur) : <span className="text-ink-400">—</span>}</td>
-                    </tr>
-                  );
-                })}
+                {pager.slice.map((r) => (
+                  <OrderRow key={r.id} r={r} d={r.drinkId ? drinks.get(r.drinkId) : undefined} onOpen={open} />
+                ))}
               </tbody>
             </table>
-            {filtered.length > shown && (
-              <div className="flex items-center justify-center gap-3 border-t border-white/[0.04] p-4 text-xs text-ink-300">
-                Showing {shown} of {filtered.length}
-                <button className="btn-ghost btn-sm" onClick={() => setShown(shown + PAGE)}>Load more</button>
-              </div>
-            )}
+            <Pagination {...pager} noun="drinks" onPageChange={toTableTop} />
           </div>
         )}
       </Card>
 
-      <RequestDrawer request={selected} drink={selected?.drinkId ? drinks.get(selected.drinkId) : undefined} now={now}
-        onClose={close} onChanged={reqs.reload} />
+      <RequestModal request={selected} drink={selected?.drinkId ? drinks.get(selected.drinkId) : undefined} now={now}
+        position={navIdx >= 0 ? { index: navIdx, total: nav.length } : undefined} preload={preload}
+        onPrev={onPrev} onNext={onNext} onClose={close} onChanged={reqs.reload} />
     </div>
   );
 }
+
+/** Memoised: a row only redraws when its own request or drink changes. */
+const OrderRow = memo(function OrderRow({ r, d, onOpen }: { r: RobotRequest; d?: Drink; onOpen: (id: number) => void }) {
+  const dur = orderToDeliverySec(r);
+  return (
+    <tr className="cursor-pointer" onClick={() => onOpen(r.id)}>
+      <td className="whitespace-nowrap text-xs tabular-nums text-ink-300">{fmtTime(r.receivedAt)}</td>
+      <td>
+        <div className="flex min-w-[180px] items-center gap-3">
+          {d ? <DrinkThumb src={d.image} alt={d.displayName} size={36} /> : <div className="h-9 w-9 shrink-0 rounded-xl bg-white/[0.04] ring-1 ring-white/10" />}
+          <div className="min-w-0">
+            <div className="truncate font-medium text-ink-100">{d?.displayName ?? r.toastItemName}</div>
+            {r.unitIndex > 1 && <div className="text-[11px] text-ink-400">unit {r.unitIndex}</div>}
+          </div>
+        </div>
+      </td>
+      <td className="whitespace-nowrap">
+        <div className="text-ink-100">#{r.toastCheckNumber} <span className="text-ink-400">· {r.table}</span></div>
+        <div className="text-[11px] text-ink-400">{r.server} · <span className="font-mono">{ref(r) || shortGuid(r.toastOrderGuid)}</span></div>
+      </td>
+      <td className="hidden font-mono text-xs text-ink-300 lg:table-cell" title={r.recipeId ?? ""}>{r.recipeId ? `…${r.recipeId.slice(-8)}` : "—"}</td>
+      <td><RequestStatusPill status={r.status} /></td>
+      <td className={clsx("hidden text-right tabular-nums md:table-cell", r.attempts > 1 ? "text-warn" : "text-ink-300")}>{r.attempts}</td>
+      <td className="whitespace-nowrap text-right tabular-nums text-ink-200">{dur !== null ? fmtDuration(dur) : <span className="text-ink-400">—</span>}</td>
+    </tr>
+  );
+});

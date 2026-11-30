@@ -13,6 +13,7 @@ import {
   fmtBdDayMonth, fmtBdLong, fmtBdShort, fmtDateTime, fmtDuration, fmtHour, fmtMoney, fmtNum, fmtPct,
 } from "../lib/format";
 import { Card, CardHeader, Delta, Empty, ErrorNote, PageHeader, Segmented, Skeleton, SourceBadge, Toggle } from "../components/ui";
+import { DatePicker } from "../components/controls";
 import { Pill, REQUEST_META } from "../components/status";
 import { CHART, ChartTooltip } from "../components/charts";
 import { CATEGORY_COLORS } from "../data/seed/catalog";
@@ -151,8 +152,7 @@ export default function Reports() {
           {kind === "daily" ? (
             <label className="flex items-center gap-2 text-sm text-ink-300">
               Business date
-              <input type="date" className="input w-auto py-1.5" value={dailyBd} min={minBd} max={todayBd}
-                onChange={(e) => e.target.value && setDailyBd(e.target.value < minBd ? minBd : e.target.value > todayBd ? todayBd : e.target.value)} />
+              <DatePicker value={dailyBd} min={minBd} max={todayBd} today={todayBd} onChange={setDailyBd} ariaLabel="Business date" className="!w-auto !py-1.5" />
             </label>
           ) : (
             <span className="text-sm text-ink-300">{periodText(period)} · complete business days</span>
