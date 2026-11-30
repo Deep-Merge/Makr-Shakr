@@ -245,6 +245,25 @@
 
 /* Images inside cards breathe slightly on hover */
 .card:hover img.lux-zoom { transform: scale(1.04); }
+/* Photo cards: the photo sits flush with the edge, so the top hairline and a coloured
+   border would be half-hidden by it. Instead one crisp gold frame is drawn ABOVE the photo. */
+.card-media::before { display: none; }
+.card-media::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(var(--gold), 0), inset 0 1px 0 rgba(255,255,255,0.06);
+  transition: box-shadow .3s var(--ease-lux);
+}
+.card-media:hover::after, .card-media:focus-visible::after {
+  box-shadow: inset 0 0 0 1px rgba(var(--gold), 0.42), inset 0 1px 0 rgba(255,255,255,0.10);
+}
+/* Fade the photo itself out (alpha mask) so it melts into the card's own surface.
+   A colour overlay can never match the card gradient exactly, and the photo's last,
+   half-covered pixel row showed through as a faint line; a mask leaves no edge at all. */
+.card-media .media-photo {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0,0,0,.55) 80%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0,0,0,.55) 80%, transparent 100%);
+}
+.card-media .media-fade { background: linear-gradient(to top, transparent 0%, rgba(5,6,8,.32) 16%, rgba(5,6,8,.12) 38%, transparent 60%); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes rowIn { from { opacity: 0; } to { opacity: 1; } }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { BrandMark } from "../components/BrandMark";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import clsx from "clsx";
 import { PHOTOS, Slideshow } from "../components/Slideshow";
@@ -21,19 +22,7 @@ const FEATURES = [
   { icon: GitCompareArrows, text: "Menu mapping without a developer" },
 ];
 
-function Mark({ size = 44 }: { size?: number }) {
-  return (
-    <div className="grid place-items-center rounded-2xl" style={{
-      width: size, height: size,
-      background: "linear-gradient(145deg, #f1e1bd 0%, #d8b26a 45%, #8f6b31 100%)",
-      boxShadow: "0 1px 0 rgba(255,255,255,.5) inset, 0 12px 28px -12px rgba(216,178,106,.7)",
-    }}>
-      <svg viewBox="0 0 24 24" style={{ width: size * 0.46, height: size * 0.46 }} className="text-ink-950" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-        <circle cx="12" cy="12" r="8" /><path d="M10 8.5v7M14 8.5v7" />
-      </svg>
-    </div>
-  );
-}
+const Mark = BrandMark;
 
 export default function Login() {
   const session = useSession();
@@ -93,7 +82,7 @@ export default function Login() {
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-black/40" />
         <div className="relative flex h-full flex-col justify-between p-12 xl:p-16">
           <div className="flex items-center gap-3.5 login-in" style={{ animationDelay: "40ms" }}>
-            <Mark />
+            <Mark size={54} className="-ml-1.5" />
             <div className="leading-none">
               <div className="font-serif text-[28px] font-semibold tracking-tight text-white">Insert<span className="gold-text italic">Coin</span></div>
               <div className="mt-1.5 text-[8.5px] font-semibold uppercase tracking-[0.34em] text-ink-300">Robotic Cocktail Bar · Olympia</div>
@@ -125,7 +114,7 @@ export default function Login() {
         <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(700px 420px at 70% 10%, rgba(216,178,106,0.08), transparent 65%)" }} />
         <div className="relative w-full max-w-[400px]">
           <div className="mb-10 flex items-center gap-3 lg:hidden">
-            <Mark size={40} />
+            <Mark size={46} />
             <div className="font-serif text-2xl font-semibold text-white">Insert<span className="gold-text italic">Coin</span></div>
           </div>
 

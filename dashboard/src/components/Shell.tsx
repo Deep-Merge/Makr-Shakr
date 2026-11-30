@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import { PHOTOS } from "./Slideshow";
+import { BrandMark } from "./BrandMark";
 import {
   LayoutDashboard, ListOrdered, Martini, GitCompareArrows, BarChart3, Bot, BellRing, FileText, QrCode, Settings,
   ChevronDown, Bell, Menu, X, MapPin, Clock, Building2, Plus, Check, LogOut,
@@ -33,12 +34,7 @@ const NAV = [
 function Logo() {
   return (
     <div className="flex items-center gap-3.5 px-2">
-      <div className="relative grid h-11 w-11 place-items-center rounded-2xl"
-        style={{ background: "linear-gradient(145deg, #f1e1bd 0%, #d8b26a 45%, #8f6b31 100%)", boxShadow: "0 1px 0 rgba(255,255,255,.5) inset, 0 12px 28px -12px rgba(216,178,106,.7)" }}>
-        <svg viewBox="0 0 24 24" className="h-5 w-5 text-ink-950" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-          <circle cx="12" cy="12" r="8" /><path d="M10 8.5v7M14 8.5v7" />
-        </svg>
-      </div>
+      <BrandMark size={54} className="-ml-1.5 -my-1" />
       <div className="leading-none">
         <div className="font-serif text-[26px] font-semibold tracking-tight text-white">Insert<span className="gold-text italic">Coin</span></div>
         <div className="mt-1.5 whitespace-nowrap text-[8px] font-semibold uppercase tracking-[0.3em] text-ink-400">Robotic Cocktail Bar</div>

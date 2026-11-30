@@ -244,12 +244,12 @@ const DrinkCard = memo(function DrinkCard({ drink: d, sales: s, salesLoading, en
   const color = CATEGORY_COLORS[d.category];
   return (
     <article role="button" tabIndex={0} onClick={() => onOpen(d.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(d.id); } }}
-      className={clsx("card group cursor-pointer overflow-hidden transition hover:-translate-y-0.5 hover:border-gold-400/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/50 animate-rise",
+      className={clsx("card card-media group cursor-pointer overflow-hidden transition hover:-translate-y-0.5 focus-visible:outline-none animate-rise",
         !enabled && "opacity-60 hover:opacity-90")}>
-      <div className="relative aspect-[4/3] overflow-hidden">
+      <div className="relative isolate aspect-[4/3] overflow-hidden">
         <img src={d.image} alt={d.displayName} loading="lazy"
-          className={clsx("h-full w-full object-cover transition duration-200 group-hover:scale-[1.04]", !enabled && "grayscale-[70%]")} />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/25 to-transparent" />
+          className={clsx("media-photo h-full w-full object-cover transition duration-200 group-hover:scale-[1.04]", !enabled && "grayscale-[70%]")} />
+        <div className="media-fade absolute inset-0" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           <span className="chip bg-ink-950/60 backdrop-blur" style={{ ...categoryStyle(d.category), background: "rgba(5,7,12,0.6)" }}>
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />{d.category}

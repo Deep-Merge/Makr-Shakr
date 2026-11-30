@@ -1,0 +1,34 @@
+import { useId } from "react";
+
+/**
+ * InsertCoin brand mark, "Coin Slot", in gold line work on the dark UI:
+ * the C opens like a coin slot, the I is the slot itself, and a minted coin
+ * (milled edge, inner rim, star) is sliding in. Reads as I·C and as "insert coin".
+ */
+const ARC = "M69.28 71.21A33 33 0 1 1 69.28 28.79";
+const TICKS = "M90.8 50L92.4 50M90.55 52.18L92.11 52.54M89.83 54.25L91.27 54.95M88.66 56.11L89.91 57.11M87.11 57.66L88.11 58.91M85.25 58.83L85.95 60.27M83.18 59.55L83.54 61.11M81 59.8L81 61.4M78.82 59.55L78.46 61.11M76.75 58.83L76.05 60.27M74.89 57.66L73.89 58.91M73.34 56.11L72.09 57.11M72.17 54.25L70.73 54.95M71.45 52.18L69.89 52.54M71.2 50L69.6 50M71.45 47.82L69.89 47.46M72.17 45.75L70.73 45.05M73.34 43.89L72.09 42.89M74.89 42.34L73.89 41.09M76.75 41.17L76.05 39.73M78.82 40.45L78.46 38.89M81 40.2L81 38.6M83.18 40.45L83.54 38.89M85.25 41.17L85.95 39.73M87.11 42.34L88.11 41.09M88.66 43.89L89.91 42.89M89.83 45.75L91.27 45.05M90.55 47.82L92.11 47.46";
+const STAR = "M81 45.2l1.45 2.95 3.25.47-2.35 2.3.55 3.24L81 52.63l-2.9 1.53.55-3.24-2.35-2.3 3.25-.47z";
+const INK = "#0a0b0e"; // details are cut into the coin in the page's background colour
+
+export function BrandMark({ size = 48, className, title }: { size?: number; className?: string; title?: string }) {
+  const g = useId();
+  const fill = `url(#${g})`;
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} className={className} role={title ? "img" : undefined}
+      aria-label={title} aria-hidden={title ? undefined : true} style={{ flexShrink: 0, filter: "drop-shadow(0 6px 14px rgba(216,178,106,.22))" }}>
+      <defs>
+        <linearGradient id={g} gradientUnits="userSpaceOnUse" x1="10" y1="12" x2="92" y2="90">
+          <stop offset="0" stopColor="#f3e4c1" /><stop offset=".5" stopColor="#d8b26a" /><stop offset="1" stopColor="#a77d3c" />
+        </linearGradient>
+      </defs>
+      <path d={ARC} fill="none" stroke={fill} strokeWidth="7" strokeLinecap="round" />
+      <rect x="39.75" y="33" width="8.5" height="34" rx="4.25" fill={fill} />
+      <g transform="translate(81 50) scale(1.17) translate(-81 -50)">
+      <circle cx="81" cy="50" r="12" fill={fill} />
+      <circle cx="81" cy="50" r="8.6" fill="none" stroke={INK} strokeWidth="1.6" />
+      <path d={TICKS} stroke={INK} strokeWidth=".9" />
+      <path d={STAR} fill={INK} />
+      </g>
+    </svg>
+  );
+}
