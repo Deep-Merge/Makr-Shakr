@@ -342,3 +342,26 @@
   content: ""; position: absolute; inset: 5px; border-radius: 11px; pointer-events: none;
   box-shadow: inset 0 0 0 1px rgba(216,178,106,.12);
 }
+
+/* ── Brand mark motion ─────────────────────────────────────────────────────
+   Once, on mount: the C draws itself, the I rises, the coin rolls into the slot
+   and a soft glint runs through the I as it lands. Hover: the coin rolls deeper in. */
+.bm-anim .bm-c { stroke-dasharray: 1 1; animation: bmDraw 1s cubic-bezier(.65,0,.35,1) .1s both; }
+.bm-anim .bm-i { transform-box: fill-box; transform-origin: 50% 50%; animation: bmRise .6s cubic-bezier(.22,1,.36,1) .5s both; }
+.bm-anim .bm-coin { transform-box: fill-box; transform-origin: 50% 50%; animation: bmRoll 1.35s cubic-bezier(.22,1,.36,1) .7s both; }
+.bm-anim .bm-glint { animation: bmGlint .9s ease-out 1.55s both; }
+.bm-nudge { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .7s cubic-bezier(.22,1,.36,1); }
+.brand-hover:hover .bm-nudge { transform: translateX(-16%) rotate(-50deg); }
+@keyframes bmDraw { from { stroke-dashoffset: 1; opacity: 0; } 8% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes bmRise { from { transform: scaleY(0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes bmRoll {
+  0%   { transform: translateX(170%) rotate(320deg); opacity: 0; }
+  30%  { opacity: 1; }
+  78%  { transform: translateX(-9%) rotate(-14deg); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes bmGlint { 0% { opacity: 0; } 35% { opacity: .75; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .bm-anim .bm-c, .bm-anim .bm-i, .bm-anim .bm-coin, .bm-anim .bm-glint { animation: none !important; }
+  .bm-nudge { transition: none; }
+}

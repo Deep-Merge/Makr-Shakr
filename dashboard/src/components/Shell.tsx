@@ -33,8 +33,8 @@ const NAV = [
 
 function Logo() {
   return (
-    <div className="flex items-center gap-3.5 px-2">
-      <BrandMark size={58} className="-my-1.5 -ml-2" />
+    <div className="brand-hover flex items-center gap-3.5 px-2">
+      <BrandMark size={58} className="-my-1.5 -ml-2" animate />
       <div className="leading-none">
         <div className="font-serif text-[31px] font-semibold tracking-[-0.01em] text-white">Insert<span className="gold-text italic">Coin</span></div>
         <div className="mt-2 whitespace-nowrap text-[9.5px] font-semibold uppercase tracking-[0.26em] text-gold-200/60">Robotic Cocktail Bar</div>

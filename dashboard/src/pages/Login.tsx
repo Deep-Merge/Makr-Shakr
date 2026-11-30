@@ -82,8 +82,8 @@ export default function Login() {
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-black/40" />
         <div className="absolute inset-y-0 left-0 w-[78%] bg-gradient-to-r from-black/75 via-black/40 to-transparent" />
         <div className="relative flex h-full flex-col justify-between p-12 xl:p-16">
-          <div className="flex items-center gap-4 login-in" style={{ animationDelay: "40ms" }}>
-            <Mark size={78} className="-my-2 -ml-3" />
+          <div className="brand-hover flex items-center gap-4 login-in" style={{ animationDelay: "40ms" }}>
+            <Mark size={78} className="-my-2 -ml-3" animate />
             <div className="leading-none">
               <div className="font-serif text-[44px] font-semibold tracking-[-0.015em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,.5)]">Insert<span className="gold-text italic">Coin</span></div>
               <div className="mt-2.5 flex items-center gap-2.5 text-[11.5px] font-semibold uppercase tracking-[0.3em] text-gold-100/75">

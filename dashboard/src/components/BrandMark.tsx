@@ -10,25 +10,30 @@ const TICKS = "M90.8 50L92.4 50M90.55 52.18L92.11 52.54M89.83 54.25L91.27 54.95M
 const STAR = "M81 45.2l1.45 2.95 3.25.47-2.35 2.3.55 3.24L81 52.63l-2.9 1.53.55-3.24-2.35-2.3 3.25-.47z";
 const INK = "#0a0b0e"; // details are cut into the coin in the page's background colour
 
-export function BrandMark({ size = 48, className, title }: { size?: number; className?: string; title?: string }) {
+/**
+ * `animate`: a one-time intro on mount (the C draws itself, the I rises, the coin rolls into the
+ * slot and the I glints). Inside a `.brand-hover` parent, hovering rolls the coin a little deeper in.
+ */
+export function BrandMark({ size = 48, className, title, animate = false }: { size?: number; className?: string; title?: string; animate?: boolean }) {
   const g = useId();
   const fill = `url(#${g})`;
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} className={className} role={title ? "img" : undefined}
+    <svg viewBox="0 0 100 100" width={size} height={size} overflow="visible" className={[animate && "bm-anim", className].filter(Boolean).join(" ")} role={title ? "img" : undefined}
       aria-label={title} aria-hidden={title ? undefined : true} style={{ flexShrink: 0, filter: "drop-shadow(0 6px 14px rgba(216,178,106,.22))" }}>
       <defs>
         <linearGradient id={g} gradientUnits="userSpaceOnUse" x1="10" y1="12" x2="92" y2="90">
           <stop offset="0" stopColor="#f3e4c1" /><stop offset=".5" stopColor="#d8b26a" /><stop offset="1" stopColor="#a77d3c" />
         </linearGradient>
       </defs>
-      <path d={ARC} fill="none" stroke={fill} strokeWidth="7" strokeLinecap="round" />
-      <rect x="39.75" y="33" width="8.5" height="34" rx="4.25" fill={fill} />
-      <g transform="translate(81 50) scale(1.17) translate(-81 -50)">
+      <path className="bm-c" d={ARC} pathLength={1} fill="none" stroke={fill} strokeWidth="7" strokeLinecap="round" />
+      <rect className="bm-i" x="39.75" y="33" width="8.5" height="34" rx="4.25" fill={fill} />
+      <rect className="bm-glint" x="39.75" y="33" width="8.5" height="34" rx="4.25" fill="#fff6dc" opacity="0" />
+      <g className="bm-coin"><g className="bm-nudge"><g transform="translate(81 50) scale(1.17) translate(-81 -50)">
       <circle cx="81" cy="50" r="12" fill={fill} />
       <circle cx="81" cy="50" r="8.6" fill="none" stroke={INK} strokeWidth="1.6" />
       <path d={TICKS} stroke={INK} strokeWidth=".9" />
       <path d={STAR} fill={INK} />
-      </g>
+      </g></g></g>
     </svg>
   );
 }
