@@ -1,5 +1,23 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import type { Plugin } from "vite";
+
+// Dev only: "/" and "/dashboard" (no trailing slash) redirect to the app at "/dashboard/".
+const baseRedirect = (): Plugin => ({
+  name: "dashboard-base-redirect",
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const [path, query] = (req.url ?? "").split("?");
+      if (path === "/" || path === "/dashboard") {
+        res.statusCode = 302;
+        res.setHeader("Location", "/dashboard/" + (query ? `?${query}` : ""));
+        res.end();
+        return;
+      }
+      next();
+    });
+  },
+});
 
 // The dashboard is served by the FastAPI service at /dashboard/ in production.
 // In dev, API calls are proxied to the local integration service.
@@ -15,7 +33,7 @@ export default defineConfig(({ mode }) => mode === "artifact" ? {
   },
 } : {
   base: "/dashboard/",
-  plugins: [react()],
+  plugins: [react(), baseRedirect()],
   server: {
     port: 5173,
     proxy: {
