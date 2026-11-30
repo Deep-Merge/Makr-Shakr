@@ -254,7 +254,7 @@ export default function Reports() {
               <section className="rp-avoid mt-7">
                 <h4 className="label mb-3 flex items-center gap-1.5"><Trophy size={13} /> Top 10 drinks</h4>
                 {report.drinks.length ? (
-                  <div className="overflow-x-auto rounded-xl border border-white/[0.06]">
+                  <div className="table-frame overflow-x-auto">
                     <table className="table min-w-[560px]">
                       <thead><tr><th className="w-10">#</th><th>Drink</th><th>Category</th><th className="text-right">Units</th><th className="text-right">Revenue</th><th className="text-right">Share</th><th className="text-right">vs prev.</th></tr></thead>
                       <tbody>
@@ -262,7 +262,7 @@ export default function Reports() {
                           const prev = report.prevDrinks.find((p) => p.drinkId === d.drinkId)?.units ?? 0;
                           return (
                             <tr key={d.drinkId}>
-                              <td className="tabular-nums text-ink-300">{i + 1}</td>
+                              <td><span className={clsx("rank", i < 3 && `rank-${i + 1}`)}>{i + 1}</span></td>
                               <td className="font-medium text-ink-100">{d.name}</td>
                               <td>
                                 <span className="inline-flex items-center gap-1.5 text-xs text-ink-200">

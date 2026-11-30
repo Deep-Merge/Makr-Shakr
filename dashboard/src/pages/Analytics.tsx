@@ -302,12 +302,12 @@ export default function Analytics() {
                 {servers.map((s, i) => (
                   <tr key={s.name}>
                     <td>
-                      <span className={clsx("grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold", i === 0 ? "bg-gold-400 text-ink-950" : "bg-white/[0.06] text-ink-200")}>{i + 1}</span>
+                      <span className={clsx("rank", i < 3 && `rank-${i + 1}`)}>{i + 1}</span>
                     </td>
                     <td>
                       <div className="font-medium text-ink-100">{s.name}</div>
                       <div className="mt-1 h-1 w-32 overflow-hidden rounded-full bg-white/[0.06]">
-                        <div className="h-full rounded-full bg-gold-400/80" style={{ width: `${(s.k.drinks / maxServer) * 100}%` }} />
+                        <div className="h-full rounded-full bg-gradient-to-r from-gold-500 to-gold-300" style={{ width: `${(s.k.drinks / maxServer) * 100}%` }} />
                       </div>
                     </td>
                     <td className="text-right font-display font-semibold tabular-nums text-white">{fmtNum(s.k.drinks)}</td>

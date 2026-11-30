@@ -51,8 +51,8 @@ export function DrinkTable({ rows, hasPrev, periodLabel, fileStem }: { rows: Dri
   };
 
   const Th = ({ k, children, right }: { k: SortKey; children: React.ReactNode; right?: boolean }) => (
-    <th className={clsx(right && "text-right")}>
-      <button onClick={() => onSort(k)} className={clsx("inline-flex items-center gap-1 uppercase tracking-[0.12em] hover:text-ink-100", sort.key === k && "text-gold-300")}>
+    <th className={clsx(right && "text-right")} aria-sort={sort.key === k ? (sort.dir === 1 ? "ascending" : "descending") : undefined}>
+      <button onClick={() => onSort(k)} className="th-sort" aria-sort={sort.key === k ? (sort.dir === 1 ? "ascending" : "descending") : undefined}>
         {children}
         {sort.key === k ? (sort.dir === 1 ? <ArrowUp size={11} /> : <ArrowDown size={11} />) : <ArrowUpDown size={11} className="opacity-40" />}
       </button>

@@ -107,7 +107,7 @@ export default function Settings() {
                   </div>
                   <div>
                     <div className="label mb-2 flex items-center gap-1.5"><Clock size={12} /> Opening hours</div>
-                    <div className="overflow-hidden rounded-xl border border-white/[0.06]">
+                    <div className="table-frame">
                       <table className="table">
                         <tbody>
                           {WEEK_ORDER.map((wd) => {
@@ -200,7 +200,7 @@ export default function Settings() {
               )}
               <div className="card-pad">
                 <div className="label mb-2">Permissions <span className="normal-case tracking-normal text-ink-400">· proposed, enforced once accounts ship</span></div>
-                <div className="overflow-x-auto rounded-xl border border-white/[0.06]">
+                <div className="table-frame overflow-x-auto">
                   <table className="table min-w-[480px]">
                     <thead><tr><th>Permission</th>{ROLES.map((r) => <th key={r} className="!text-center">{ROLE_LABEL[r]}</th>)}</tr></thead>
                     <tbody>
