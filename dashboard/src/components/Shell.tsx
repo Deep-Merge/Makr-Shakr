@@ -34,10 +34,10 @@ const NAV = [
 function Logo() {
   return (
     <div className="flex items-center gap-3.5 px-2">
-      <BrandMark size={54} className="-ml-1.5 -my-1" />
+      <BrandMark size={58} className="-my-1.5 -ml-2" />
       <div className="leading-none">
-        <div className="font-serif text-[26px] font-semibold tracking-tight text-white">Insert<span className="gold-text italic">Coin</span></div>
-        <div className="mt-1.5 whitespace-nowrap text-[8px] font-semibold uppercase tracking-[0.3em] text-ink-400">Robotic Cocktail Bar</div>
+        <div className="font-serif text-[31px] font-semibold tracking-[-0.01em] text-white">Insert<span className="gold-text italic">Coin</span></div>
+        <div className="mt-2 whitespace-nowrap text-[9.5px] font-semibold uppercase tracking-[0.26em] text-gold-200/60">Robotic Cocktail Bar</div>
       </div>
     </div>
   );
@@ -267,7 +267,7 @@ export default function Shell() {
         style={{ backgroundImage: `url(${PHOTOS.crowd.src})`, backgroundPosition: "50% 30%",
           maskImage: "radial-gradient(ellipse 75% 85% at 85% 0%,#000 0%,rgba(0,0,0,.5) 45%,transparent 75%)",
           WebkitMaskImage: "radial-gradient(ellipse 75% 85% at 85% 0%,#000 0%,rgba(0,0,0,.5) 45%,transparent 75%)" }} />
-      <aside className="no-print sticky top-0 hidden h-screen w-[264px] shrink-0 overflow-hidden border-r border-white/[0.045] bg-gradient-to-b from-ink-950/80 to-black/80 backdrop-blur-xl lg:block">
+      <aside className="no-print sticky top-0 hidden h-screen w-[280px] shrink-0 overflow-hidden border-r border-white/[0.045] bg-gradient-to-b from-ink-950/80 to-black/80 backdrop-blur-xl lg:block">
         <Sidebar counts={counts} />
       </aside>
       {mobileOpen && (
