@@ -3,7 +3,17 @@ import react from "@vitejs/plugin-react";
 
 // The dashboard is served by the FastAPI service at /dashboard/ in production.
 // In dev, API calls are proxied to the local integration service.
-export default defineConfig({
+// `vite build --mode artifact` makes a standalone preview: relative paths, one JS
+// bundle and fonts inlined, so it can be packed into a single self-contained page.
+export default defineConfig(({ mode }) => mode === "artifact" ? {
+  base: "./",
+  plugins: [react()],
+  define: { "import.meta.env.VITE_ROUTER": JSON.stringify("memory") },
+  build: {
+    outDir: "dist-artifact", chunkSizeWarningLimit: 4000, assetsInlineLimit: 50_000_000, cssCodeSplit: false,
+    rollupOptions: { output: { inlineDynamicImports: true } },
+  },
+} : {
   base: "/dashboard/",
   plugins: [react()],
   server: {

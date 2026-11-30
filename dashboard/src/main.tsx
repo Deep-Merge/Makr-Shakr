@@ -1,6 +1,7 @@
+import "./lib/safeStorage";
 import { StrictMode, Suspense, lazy, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, Navigate, RouterProvider, useLocation } from "react-router-dom";
+import { createBrowserRouter, createMemoryRouter, Navigate, RouterProvider, useLocation } from "react-router-dom";
 // Fonts ship with the app: no Google request, no late font swap, works offline on the venue PC.
 import "@fontsource-variable/inter";
 import "@fontsource-variable/manrope";
@@ -63,8 +64,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-const router = createBrowserRouter(
-  [
+const routes = [
     { path: "/login", element: <Login /> },
     {
       path: "/",
@@ -83,9 +83,13 @@ const router = createBrowserRouter(
         { path: "*", element: <Overview /> },
       ],
     },
-  ],
-  { basename: import.meta.env.BASE_URL.replace(/\/$/, "") },
-);
+];
+
+// The standalone published preview has no real URL to route on, so it keeps the
+// route in memory and starts at the sign-in page.
+const router = import.meta.env.VITE_ROUTER === "memory"
+  ? createMemoryRouter(routes, { initialEntries: ["/login"] })
+  : createBrowserRouter(routes, { basename: import.meta.env.BASE_URL.replace(/\/$/, "") });
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
