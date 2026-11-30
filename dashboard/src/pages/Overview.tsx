@@ -15,6 +15,7 @@ import { Card, CardHeader, Delta, Dot, DrinkThumb, Empty, ProgressBar, Segmented
 import { BAR_META, HEALTH_LABEL, HealthDot, MAKR_META, Pill, REQUEST_META, RequestStatusPill, SEVERITY_META } from "../components/status";
 import { CHART, ChartTooltip } from "../components/charts";
 import { CountUp } from "../lib/motion";
+import { useSession } from "../data/auth";
 import { CATEGORY_COLORS } from "../data/seed/catalog";
 import type { HealthCheck, RobotRequest, SalesOrder } from "../data/types";
 
@@ -35,6 +36,7 @@ function cutToSameTime(rows: { receivedAt?: string; openedAt?: string }[], bd: s
 }
 
 export default function Overview() {
+  const firstName = useSession()?.name.split(" ")[0] ?? "there";
   const now = useNow(15000);
   const todayBd = businessDateOf(new Date(now));
   const lastWeekBd = addDays(todayBd, -7);
@@ -88,7 +90,7 @@ export default function Overview() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[28px] font-semibold leading-tight text-white">
-            {greeting(venueHourNow)}, Daniel <span className="inline-block origin-bottom-right animate-[wave_2.4s_ease-in-out_1]">👋</span>
+            {greeting(venueHourNow)}, {firstName} <span className="inline-block origin-bottom-right animate-[wave_0.9s_ease-in-out_1]">👋</span>
           </h1>
           <p className="mt-1 text-sm text-ink-300">
             Here's what's happening at InsertCoin · <span className="text-ink-200">{fmtBdLong(todayBd)}</span>

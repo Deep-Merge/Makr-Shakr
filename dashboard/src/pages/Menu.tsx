@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { Ban, DollarSign, LayoutGrid, List, Martini, Search, Star, Trophy, X } from "lucide-react";
 import { api } from "../data/api";
@@ -10,7 +10,7 @@ import { addDays, bdRange, businessDateOf } from "../lib/time";
 import { fmtMoney, fmtNum, fmtPct } from "../lib/format";
 import { CardHeader, DrinkThumb, Empty, ErrorNote, PageHeader, Segmented, Skeleton, Stat, Toggle } from "../components/ui";
 import { Sparkline } from "../components/charts";
-import { DrinkDrawer } from "./menu/DrinkDrawer";
+import { DrinkModal } from "./menu/DrinkModal";
 import { categoryStyle, EMPTY_SALES, type DrinkSales } from "./menu/shared";
 
 type SortKey = "popular" | "revenue" | "name" | "price";
@@ -96,7 +96,16 @@ export default function Menu() {
     }
   }
 
+  // Stable handlers: lets React skip re-rendering all 23 cards (and their charts)
+  // when a drink opens, closes or the modal moves to the next drink.
+  const toggleRef = useRef(toggle);
+  toggleRef.current = toggle;
+  const onToggleCard = useCallback((d: Drink, v: boolean) => toggleRef.current(d, v), []);
+  const onOpenCard = useCallback((id: string) => setOpenId(id), []);
+
   const open = drinks.find((d) => d.id === openId) ?? null;
+  const openIndex = open ? shown.findIndex((d) => d.id === open.id) : -1;
+  const closeDrink = useCallback(() => setOpenId(null), []);
   const loading = catalog.loading && !catalog.data;
   const salesLoading = !sales.data;
   const onMenu = drinks.filter(isEnabled).length;
@@ -164,7 +173,7 @@ export default function Menu() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {shown.map((d) => (
             <DrinkCard key={d.id} drink={d} sales={salesById.get(d.id) ?? EMPTY_SALES} salesLoading={salesLoading} enabled={isEnabled(d)} busy={!!busy[d.id]}
-              onOpen={() => setOpenId(d.id)} onToggle={(v) => toggle(d, v)} />
+              onOpen={onOpenCard} onToggle={onToggleCard} />
           ))}
         </div>
       )}
@@ -208,25 +217,35 @@ export default function Menu() {
         </section>
       )}
 
-      {open && (
-        <DrinkDrawer drink={open} sales={salesById.get(open.id) ?? EMPTY_SALES} requests={sales.data?.requests ?? []} salesLoading={salesLoading}
-          enabled={isEnabled(open)} busy={!!busy[open.id]} onToggle={(v) => toggle(open, v)} onClose={() => setOpenId(null)} />
-      )}
+      <DrinkModal
+        drink={open}
+        sales={open ? salesById.get(open.id) ?? EMPTY_SALES : EMPTY_SALES}
+        requests={sales.data?.requests ?? []}
+        salesLoading={salesLoading}
+        enabled={open ? isEnabled(open) : true}
+        busy={open ? !!busy[open.id] : false}
+        position={openIndex >= 0 ? { index: openIndex, total: shown.length } : undefined}
+        preload={openIndex >= 0 && shown.length > 1 ? [shown[(openIndex + 1) % shown.length].image, shown[(openIndex - 1 + shown.length) % shown.length].image] : undefined}
+        onPrev={shown.length > 1 && openIndex >= 0 ? () => setOpenId(shown[(openIndex - 1 + shown.length) % shown.length].id) : undefined}
+        onNext={shown.length > 1 && openIndex >= 0 ? () => setOpenId(shown[(openIndex + 1) % shown.length].id) : undefined}
+        onToggle={(v) => open && toggle(open, v)}
+        onClose={closeDrink}
+      />
     </div>
   );
 }
 
-function DrinkCard({ drink: d, sales: s, salesLoading, enabled, busy, onOpen, onToggle }: {
-  drink: Drink; sales: DrinkSales; salesLoading: boolean; enabled: boolean; busy: boolean; onOpen: () => void; onToggle: (v: boolean) => void;
+const DrinkCard = memo(function DrinkCard({ drink: d, sales: s, salesLoading, enabled, busy, onOpen, onToggle }: {
+  drink: Drink; sales: DrinkSales; salesLoading: boolean; enabled: boolean; busy: boolean; onOpen: (id: string) => void; onToggle: (d: Drink, v: boolean) => void;
 }) {
   const color = CATEGORY_COLORS[d.category];
   return (
-    <article role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}
+    <article role="button" tabIndex={0} onClick={() => onOpen(d.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(d.id); } }}
       className={clsx("card group cursor-pointer overflow-hidden transition hover:-translate-y-0.5 hover:border-gold-400/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/50 animate-rise",
         !enabled && "opacity-60 hover:opacity-90")}>
       <div className="relative aspect-[4/3] overflow-hidden">
         <img src={d.image} alt={d.displayName} loading="lazy"
-          className={clsx("h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]", !enabled && "grayscale-[70%]")} />
+          className={clsx("h-full w-full object-cover transition duration-200 group-hover:scale-[1.04]", !enabled && "grayscale-[70%]")} />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/25 to-transparent" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           <span className="chip bg-ink-950/60 backdrop-blur" style={{ ...categoryStyle(d.category), background: "rgba(5,7,12,0.6)" }}>
@@ -260,9 +279,9 @@ function DrinkCard({ drink: d, sales: s, salesLoading, enabled, busy, onOpen, on
         <div className="divider" />
         <div className="flex items-center justify-between" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
           <span className={clsx("text-xs font-medium", enabled ? "text-ink-200" : "text-bad")}>{enabled ? "On robot menu" : "86'd from robot"}</span>
-          <Toggle checked={enabled} onChange={onToggle} disabled={busy} label={`On robot menu: ${d.displayName}`} />
+          <Toggle checked={enabled} onChange={(v) => onToggle(d, v)} disabled={busy} label={`On robot menu: ${d.displayName}`} />
         </div>
       </div>
     </article>
   );
-}
+});

@@ -3,10 +3,11 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import {
   LayoutDashboard, ListOrdered, Martini, GitCompareArrows, BarChart3, Bot, BellRing, FileText, QrCode, Settings,
-  ChevronDown, Bell, Menu, X, MapPin, Clock, Building2, Plus, Check,
+  ChevronDown, Bell, Menu, X, MapPin, Clock, Building2, Plus, Check, LogOut,
 } from "lucide-react";
 import { api } from "../data/api";
 import { clock } from "../data/clock";
+import { signOut, useSession } from "../data/auth";
 import { useApi, useNow } from "../lib/hooks";
 import { fmtAgo, fmtBdLong } from "../lib/format";
 import { businessDateOf } from "../lib/time";
@@ -59,7 +60,7 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Reco
       <div className="px-6 pb-2 text-[9.5px] font-semibold uppercase tracking-[0.3em] text-ink-500">Console</div>
       <nav ref={navRef} className="relative flex-1 space-y-0.5 overflow-y-auto px-3">
         {ind && (
-          <span aria-hidden className="pointer-events-none absolute left-3 right-3 rounded-xl transition-all duration-500 ease-lux"
+          <span aria-hidden className="pointer-events-none absolute left-3 right-3 rounded-xl transition-all duration-200 ease-lux"
             style={{ top: ind.top, height: ind.height, background: "linear-gradient(90deg, rgba(216,178,106,.13), rgba(216,178,106,.02) 70%, transparent)", boxShadow: "inset 0 0 0 1px rgba(216,178,106,.14)" }}>
             <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-gold-300 shadow-[0_0_10px_rgba(216,178,106,.9)]" />
           </span>
@@ -77,8 +78,8 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Reco
           >
             {({ isActive }) => (
               <>
-                <n.icon size={17} strokeWidth={1.75} className={clsx("transition-colors duration-500", isActive ? "text-gold-300" : "text-ink-400 group-hover:text-ink-200")} />
-                <span className="flex-1 transition-transform duration-500 ease-lux group-hover:translate-x-0.5">{n.label}</span>
+                <n.icon size={17} strokeWidth={1.75} className={clsx("transition-colors duration-200", isActive ? "text-gold-300" : "text-ink-400 group-hover:text-ink-200")} />
+                <span className="flex-1 transition-transform duration-200 ease-lux group-hover:translate-x-0.5">{n.label}</span>
                 {n.badge && counts[n.badge] > 0 && (
                   <span className={clsx("min-w-[20px] rounded-full px-1.5 py-px text-center text-[10px] font-semibold tabular-nums",
                     n.badge === "alerts" ? "bg-bad/15 text-bad ring-1 ring-bad/25" : n.badge === "mappings" ? "bg-warn/15 text-warn ring-1 ring-warn/25" : "bg-white/[0.07] text-ink-200")}>
@@ -92,7 +93,7 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Reco
       </nav>
       <div className="group m-3 overflow-hidden rounded-[20px] ring-1 ring-white/[0.06]">
         <div className="relative h-40">
-          <img src={`${import.meta.env.BASE_URL}images/brand/bar-ambience-2.jpg`} alt="" className="absolute inset-0 h-full w-full object-cover duration-[1600ms] group-hover:scale-105" />
+          <img src={`${import.meta.env.BASE_URL}images/brand/bar-ambience-2.jpg`} alt="" className="absolute inset-0 h-full w-full object-cover duration-700 group-hover:scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/55 to-transparent" />
           <div className="absolute bottom-4 left-4 right-4">
             <div className="font-serif text-xl font-semibold leading-tight text-white">Great drinks.<br /><span className="italic text-gold-200">Better times.</span></div>
@@ -196,14 +197,46 @@ function VenueClock() {
   );
 }
 
+const ROLE_LABEL = { owner: "Owner", manager: "Manager", bar: "Bar staff" } as const;
+
 function UserMenu() {
+  const session = useSession();
+  const nav = useNavigate();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const h = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", h);
+    return () => document.removeEventListener("mousedown", h);
+  }, []);
+  if (!session) return null;
+  const initials = session.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   return (
-    <div className="flex items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.03] py-1 pl-1 pr-3">
-      <div className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-gold-300 to-gold-600 font-display text-sm font-bold text-ink-950">D</div>
-      <div className="hidden leading-tight sm:block">
-        <div className="text-sm font-semibold text-white">Daniel</div>
-        <div className="text-[10px] text-ink-300">Owner</div>
-      </div>
+    <div className="relative" ref={ref}>
+      <button onClick={() => setOpen(!open)} className="flex items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.03] py-1 pl-1 pr-2.5 hover:border-white/[0.14] hover:bg-white/[0.05]">
+        <span className="grid h-8 w-8 place-items-center rounded-lg font-display text-sm font-bold text-ink-950" style={{ background: session.avatarColor }}>{initials}</span>
+        <span className="hidden text-left leading-tight sm:block">
+          <span className="block text-sm font-semibold text-white">{session.name}</span>
+          <span className="block text-[10px] text-ink-300">{ROLE_LABEL[session.role]}</span>
+        </span>
+        <ChevronDown size={14} className={clsx("text-ink-400 transition-transform duration-200", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div className="card pop-in absolute right-0 z-40 mt-2 w-64 overflow-hidden p-0">
+          <div className="border-b border-white/[0.06] px-4 py-3">
+            <div className="text-sm font-semibold text-white">{session.name}</div>
+            <div className="truncate text-xs text-ink-300">{session.email}</div>
+          </div>
+          <div className="p-1.5">
+            <button onClick={() => { setOpen(false); nav("/settings"); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-ink-200 hover:bg-white/[0.05] hover:text-white">
+              <Settings size={15} /> Settings
+            </button>
+            <button onClick={() => { setOpen(false); signOut(); nav("/login", { replace: true }); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-ink-200 hover:bg-bad/[0.08] hover:text-bad">
+              <LogOut size={15} /> Sign out
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -233,7 +266,7 @@ export default function Shell() {
       </aside>
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="overlay-in absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
+          <div className="overlay-in absolute inset-0 bg-black/75" onClick={() => setMobileOpen(false)} />
           <aside className="relative h-full w-[280px] border-r border-white/10 bg-ink-950" style={{ animation: "slideInLeft .55s var(--ease-lux) both" }}>
             <button className="btn-ghost btn-sm absolute right-3 top-3 !rounded-full !p-2" onClick={() => setMobileOpen(false)}><X size={15} /></button>
             <Sidebar counts={counts} onNavigate={() => setMobileOpen(false)} />
@@ -241,8 +274,8 @@ export default function Shell() {
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className={clsx("no-print sticky top-0 z-30 flex items-center gap-3 px-4 py-3.5 backdrop-blur-2xl transition-all duration-500 ease-lux sm:px-6 lg:px-10",
-          scrolled ? "border-b border-white/[0.06] bg-ink-950/80 shadow-[0_12px_30px_-20px_rgba(0,0,0,.9)]" : "border-b border-transparent bg-transparent")}>
+        <header className={clsx("no-print sticky top-0 z-30 flex items-center gap-3 px-4 py-3.5 transition-[background-color,border-color,box-shadow] duration-200 ease-lux sm:px-6 lg:px-10",
+          scrolled ? "border-b border-white/[0.06] bg-[#07080b]/[0.97] shadow-[0_12px_30px_-20px_rgba(0,0,0,.9)]" : "border-b border-transparent bg-transparent")}>
           <button className="btn-ghost !p-2 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Menu"><Menu size={18} /></button>
           <LocationSwitcher />
           {robot.data && (

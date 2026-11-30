@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
 
 export const CHART = {
@@ -34,7 +34,8 @@ export function ChartTooltip({ active, payload, label, format, labelFormat }: {
   );
 }
 
-export function Sparkline({ data, color = CHART.gold, height = 32 }: { data: number[]; color?: string; height?: number }) {
+/** Memoised: only redraws when its data changes, not whenever the parent re-renders. */
+export const Sparkline = memo(function Sparkline({ data, color = CHART.gold, height = 32 }: { data: number[]; color?: string; height?: number }) {
   const id = "sp" + color.replace(/[^a-z0-9]/gi, "");
   return (
     <ResponsiveContainer width="100%" height={height}>
@@ -49,4 +50,4 @@ export function Sparkline({ data, color = CHART.gold, height = 32 }: { data: num
       </AreaChart>
     </ResponsiveContainer>
   );
-}
+});

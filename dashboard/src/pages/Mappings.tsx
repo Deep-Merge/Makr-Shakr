@@ -180,7 +180,7 @@ export default function Mappings() {
               </div>
             </div>
           </div>
-          <div className="max-h-[640px] overflow-auto">
+          <div className="overflow-x-auto">
             {loading && <div className="space-y-2 px-5 pb-5">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-12" />)}</div>}
             {mappings.data && shown.length === 0 && <Empty icon={<Search size={20} />} title="No mappings match" sub="Try another search or status filter." />}
             {shown.length > 0 && (

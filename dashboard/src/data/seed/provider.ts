@@ -10,7 +10,7 @@ import type {
 import type { Provider } from "../provider";
 import { clock } from "../clock";
 import { SEED_DRINKS, SEED_RECIPES, SEED_TOAST_MENU, SEED_UNMAPPED_TOAST } from "./catalog";
-import { generateDay, materialize, rng, SEED_HISTORY_DAYS, OUTAGE_DAYS_AGO } from "./generator";
+import { dayBounds, generateDay, materialize, rng, SEED_HISTORY_DAYS, OUTAGE_DAYS_AGO } from "./generator";
 import { addDays, bdRange, businessDateOf, localToUtc, parseBd } from "../../lib/time";
 
 const LS = {
@@ -24,7 +24,12 @@ const K_ACK = "ic.seed.alertState";
 const K_RULES = "ic.seed.rules";
 const K_AUDIT = "ic.seed.audit";
 
-const delay = <T,>(v: T, ms = 120 + Math.random() * 160) => new Promise<T>((res) => setTimeout(() => res(structuredClone(v)), ms));
+/**
+ * Seed answers immediately (live data on the venue PC answers in ~5 ms, so faking
+ * network latency only made every panel flash a skeleton). Arrays are shallow-copied
+ * so callers can sort/filter without touching shared state.
+ */
+const delay = <T,>(v: T, _ms?: number): Promise<T> => Promise.resolve(Array.isArray(v) ? ([...v] as unknown as T) : v);
 
 const today = () => businessDateOf(clock.date());
 const iso = (t: number) => new Date(t).toISOString();
@@ -51,7 +56,22 @@ export const SEED_VENUE: Venue = {
 
 type ReqOverride = { status: RobotRequest["status"]; at: number; note: string; attempts?: number };
 
+// Completed business days never change, so their materialized rows are cached.
+// Any mutation (retry / confirm / cancel) clears the cache.
+const reqCache = new Map<string, RobotRequest[]>();
+const orderCache = new Map<string, SalesOrder[]>();
+const isSettled = (bd: string, now: number) => dayBounds(bd).end + 3 * 3600_000 < now;
+function invalidateDays() { reqCache.clear(); orderCache.clear(); }
+
 function requestsForDay(bd: string, now: number): RobotRequest[] {
+  const settled = isSettled(bd, now);
+  if (settled && reqCache.has(bd)) return reqCache.get(bd)!;
+  const rows = buildRequestsForDay(bd, now);
+  if (settled) reqCache.set(bd, rows);
+  return rows;
+}
+
+function buildRequestsForDay(bd: string, now: number): RobotRequest[] {
   const overrides = LS.get<Record<number, ReqOverride[]>>(K_REQ, {});
   const day = generateDay(bd, today());
   const out: RobotRequest[] = [];
@@ -72,9 +92,13 @@ function requestsForDay(bd: string, now: number): RobotRequest[] {
 }
 
 function ordersForDay(bd: string, now: number): SalesOrder[] {
-  return generateDay(bd, today()).orders
+  const settled = isSettled(bd, now);
+  if (settled && orderCache.has(bd)) return orderCache.get(bd)!;
+  const rows = generateDay(bd, today()).orders
     .filter((o) => Date.parse(o.openedAt) <= now)
     .map((o) => (o.closedAt && Date.parse(o.closedAt) > now ? { ...o, closedAt: null } : o));
+  if (settled) orderCache.set(bd, rows);
+  return rows;
 }
 
 function inRange(fromIso?: string, toIso?: string): string[] {
@@ -324,6 +348,7 @@ export const seedProvider: Provider = {
     const t = clock.now();
     ov[id] = [...(ov[id] ?? []), { status: "SENT", at: t, note: "Manual retry by Daniel — robot queue checked first", attempts: 2 }];
     LS.set(K_REQ, ov);
+    invalidateDays();
     logAudit("request.retry", `#${id}`, "Manual retry");
     return delay(true, 500);
   },
@@ -331,6 +356,7 @@ export const seedProvider: Provider = {
     const ov = LS.get<Record<number, ReqOverride[]>>(K_REQ, {});
     ov[id] = [...(ov[id] ?? []), { status: "DELIVERED", at: clock.now(), note: "Confirmed in robot queue — marked delivered, not re-sent" }];
     LS.set(K_REQ, ov);
+    invalidateDays();
     logAudit("request.confirm", `#${id}`, "Found in Makr Shakr delivered list");
     return delay(true, 400);
   },
@@ -338,6 +364,7 @@ export const seedProvider: Provider = {
     const ov = LS.get<Record<number, ReqOverride[]>>(K_REQ, {});
     ov[id] = [...(ov[id] ?? []), { status: "CANCELLED", at: clock.now(), note: "Cancelled from dashboard — DELETE /drink" }];
     LS.set(K_REQ, ov);
+    invalidateDays();
     logAudit("request.cancel", `#${id}`, "Removed from robot queue");
     return delay(true, 400);
   },
@@ -376,5 +403,25 @@ export const seedProvider: Provider = {
 };
 
 export function resetSeedState() {
+  invalidateDays();
   [K_DRINK, K_MAP, K_REQ, K_ACK, K_RULES, K_AUDIT].forEach((k) => localStorage.removeItem(k));
+}
+
+/**
+ * Builds and caches the sample history one business day per idle slot (~1 ms each),
+ * so the first visit to Analytics/Mappings costs ~3 ms instead of a 100+ ms freeze.
+ */
+export function warmSeedCache(days = SEED_HISTORY_DAYS) {
+  const ric = (cb: () => void) => ("requestIdleCallback" in window
+    ? (window as Window & { requestIdleCallback: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback(cb, { timeout: 2000 })
+    : setTimeout(cb, 30));
+  let i = 0;
+  const step = () => {
+    const now = clock.now();
+    const bd = addDays(today(), -(++i));
+    requestsForDay(bd, now);
+    ordersForDay(bd, now);
+    if (i < days) ric(step);
+  };
+  ric(step);
 }

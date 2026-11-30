@@ -64,7 +64,7 @@ export function DrinkTable({ rows, hasPrev, periodLabel, fileStem }: { rows: Dri
         <span className="text-xs text-ink-300">{fmtNum(rows.length)} drinks · {periodLabel}</span>
         <button className="btn-ghost btn-sm" onClick={exportCsv}><Download size={14} /> Export CSV</button>
       </div>
-      <div className="max-h-[560px] overflow-auto">
+      <div className="overflow-x-auto">
         <table className="table min-w-[880px]">
           <thead>
             <tr>

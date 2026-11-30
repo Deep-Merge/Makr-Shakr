@@ -1,19 +1,47 @@
-import { StrictMode, Suspense, lazy } from "react";
+import { StrictMode, Suspense, lazy, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, Navigate, RouterProvider, useLocation } from "react-router-dom";
+// Fonts ship with the app: no Google request, no late font swap, works offline on the venue PC.
+import "@fontsource-variable/inter";
+import "@fontsource-variable/manrope";
+import "@fontsource/cormorant-garamond/500.css";
+import "@fontsource/cormorant-garamond/600.css";
+import "@fontsource/cormorant-garamond/500-italic.css";
+import "@fontsource/jetbrains-mono/400.css";
 import "./index.css";
 import Shell from "./components/Shell";
 import Overview from "./pages/Overview";
+import Login from "./pages/Login";
+import { useSession } from "./data/auth";
+import { sourceOf } from "./data/sources";
+import { warmSeedCache } from "./data/seed/provider";
 
-const Orders = lazy(() => import("./pages/Orders"));
-const Menu = lazy(() => import("./pages/Menu"));
-const Mappings = lazy(() => import("./pages/Mappings"));
-const Analytics = lazy(() => import("./pages/Analytics"));
-const Robot = lazy(() => import("./pages/Robot"));
-const Alerts = lazy(() => import("./pages/Alerts"));
-const Reports = lazy(() => import("./pages/Reports"));
-const GuestMenu = lazy(() => import("./pages/GuestMenu"));
-const SettingsPage = lazy(() => import("./pages/Settings"));
+const pages = {
+  Orders: () => import("./pages/Orders"),
+  Menu: () => import("./pages/Menu"),
+  Mappings: () => import("./pages/Mappings"),
+  Analytics: () => import("./pages/Analytics"),
+  Robot: () => import("./pages/Robot"),
+  Alerts: () => import("./pages/Alerts"),
+  Reports: () => import("./pages/Reports"),
+  GuestMenu: () => import("./pages/GuestMenu"),
+  Settings: () => import("./pages/Settings"),
+};
+const Orders = lazy(pages.Orders);
+const Menu = lazy(pages.Menu);
+const Mappings = lazy(pages.Mappings);
+const Analytics = lazy(pages.Analytics);
+const Robot = lazy(pages.Robot);
+const Alerts = lazy(pages.Alerts);
+const Reports = lazy(pages.Reports);
+const GuestMenu = lazy(pages.GuestMenu);
+const SettingsPage = lazy(pages.Settings);
+
+// Warm every page's code once the first screen is up, so the first click on any
+// page renders instantly instead of flashing a loading skeleton.
+const idle = (cb: () => void) => ("requestIdleCallback" in window ? (window as Window & { requestIdleCallback: (f: () => void) => void }).requestIdleCallback(cb) : setTimeout(cb, 600));
+idle(() => Object.values(pages).forEach((load) => load().catch(() => {})));
+if (sourceOf("sales") === "seed" || sourceOf("requests") === "seed") idle(() => warmSeedCache());
 
 const Loading = () => (
   <div className="grid gap-4">
@@ -24,11 +52,23 @@ const Loading = () => (
 );
 const L = (C: React.ComponentType) => <Suspense fallback={<Loading />}><C /></Suspense>;
 
+/** Signed-out visitors go to the login page, then come back to where they were heading. */
+function RequireAuth({ children }: { children: ReactNode }) {
+  const session = useSession();
+  const loc = useLocation();
+  if (!session) {
+    const next = loc.pathname + loc.search;
+    return <Navigate to={next && next !== "/" ? `/login?next=${encodeURIComponent(next)}` : "/login"} replace />;
+  }
+  return <>{children}</>;
+}
+
 const router = createBrowserRouter(
   [
+    { path: "/login", element: <Login /> },
     {
       path: "/",
-      element: <Shell />,
+      element: <RequireAuth><Shell /></RequireAuth>,
       children: [
         { index: true, element: <Overview /> },
         { path: "orders", element: L(Orders) },

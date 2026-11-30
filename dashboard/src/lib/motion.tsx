@@ -14,7 +14,7 @@ const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
  * prefix, suffix, grouping and decimals. Strings with several numbers ("4m 7s")
  * or no number render as-is.
  */
-export function CountUp({ value, duration = 1100 }: { value: ReactNode; duration?: number }) {
+export function CountUp({ value, duration = 450 }: { value: ReactNode; duration?: number }) {
   const text = typeof value === "string" || typeof value === "number" ? String(value) : null;
   const parsed = text ? parseNumeric(text) : null;
   const [shown, setShown] = useState<string | null>(() => (parsed ? parsed.format(0) : text));
@@ -78,55 +78,29 @@ export function usePresence(open: boolean, exitMs = 300): [boolean, "in" | "out"
 }
 
 /**
- * Staggers every .card inside the container: each new card gets an increasing
- * --stagger delay so a page assembles itself top-to-bottom instead of popping in.
- * Cards that mount later (after data loads) continue the sequence briefly.
+ * Gives every .card a tiny cascade delay (25 ms apart, capped at 150 ms) so a page
+ * settles as one quick motion. Everything is visible immediately — nothing waits
+ * for scrolling. Cards that mount later (after data loads) appear without delay.
  */
-export function useStagger(key: string, step = 60, max = 540) {
+export function useStagger(key: string, step = 25, max = 150) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const root = ref.current;
     if (!root) return;
-    const calm = reducedMotion();
     let i = 0;
     const started = performance.now();
-
-    // Cards below the fold wait, then glide in as they enter the viewport.
-    const io = new IntersectionObserver((entries) => {
-      let n = 0;
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        const el = e.target as HTMLElement;
-        el.style.setProperty("--stagger", `${Math.min(n * 80, 320)}ms`); // cards in the same row cascade
-        el.dataset.reveal = "shown";
-        io.unobserve(el);
-        n++;
-      }
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
-
     const assign = () => {
-      const fresh = root.querySelectorAll<HTMLElement>(".card:not([data-staggered])");
       const elapsed = performance.now() - started;
-      fresh.forEach((el) => {
+      root.querySelectorAll<HTMLElement>(".card:not([data-staggered])").forEach((el) => {
         el.dataset.staggered = "1";
-        const top = el.getBoundingClientRect().top;
-        if (!calm && elapsed < 1500 && top > window.innerHeight * 0.92) {
-          el.dataset.reveal = "pending";
-          io.observe(el);
-          return;
-        }
-        const d = elapsed > 1500 ? 0 : Math.min(max, i * step);
-        el.style.setProperty("--stagger", `${d}ms`);
+        el.style.setProperty("--stagger", `${elapsed > 400 ? 0 : Math.min(max, i * step)}ms`);
         i++;
       });
     };
-    // Cards left waiting by a previous run of this effect (React StrictMode runs it twice)
-    // must be observed again, or they would stay invisible.
-    root.querySelectorAll<HTMLElement>('.card[data-reveal="pending"]').forEach((el) => io.observe(el));
     assign();
     const mo = new MutationObserver(assign);
     mo.observe(root, { childList: true, subtree: true });
-    return () => { mo.disconnect(); io.disconnect(); };
+    return () => mo.disconnect();
   }, [key, step, max]);
   return ref;
 }

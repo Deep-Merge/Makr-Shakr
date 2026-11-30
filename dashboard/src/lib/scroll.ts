@@ -1,41 +1,32 @@
 /**
- * Inertial page scrolling (Lenis). One instance for the whole app.
- * Disabled for prefers-reduced-motion — the browser's native scroll is used instead.
- * Nested scroll areas (drawers, tables, the phone preview) keep native scrolling.
+ * Page scrolling helpers — native browser scrolling only.
+ *
+ * Native scroll runs on the browser's compositor thread: it responds on the next
+ * frame and never stalls when JavaScript is busy. (A JS smooth-scroll library was
+ * tried and removed: it added ~215 ms of glide per wheel notch and froze whenever
+ * a page was computing.)
  */
-import Lenis from "lenis";
-import { reducedMotion } from "./motion";
-
-let lenis: Lenis | null = null;
 
 export function initSmoothScroll(): () => void {
-  if (lenis || reducedMotion()) return () => {};
-  lenis = new Lenis({
-    autoRaf: true,
-    lerp: 0.085, // lower = silkier glide
-    wheelMultiplier: 0.95,
-    smoothWheel: true,
-    syncTouch: false, // keep native momentum on touch devices
-    allowNestedScroll: true,
-  });
-  return () => { lenis?.destroy(); lenis = null; };
+  return () => {};
 }
 
 export const scroller = {
-  toTop(immediate = true) {
-    if (lenis) lenis.scrollTo(0, { immediate, force: true });
-    else window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  toTop() {
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   },
-  /** Freeze page scroll while an overlay is open. */
-  lock() { lenis?.stop(); document.documentElement.style.overflow = "hidden"; },
-  unlock() { lenis?.start(); document.documentElement.style.overflow = ""; },
+  /** Freeze page scroll while an overlay is open. `scrollbar-gutter: stable` keeps the
+   *  scrollbar's space reserved, so the page never shifts sideways on open/close. */
+  lock() { document.documentElement.style.overflow = "hidden"; },
+  unlock() { document.documentElement.style.overflow = ""; },
   onScroll(cb: (y: number) => void): () => void {
-    if (lenis) {
-      const handler = ({ scroll }: { scroll: number }) => cb(scroll);
-      lenis.on("scroll", handler);
-      return () => lenis?.off("scroll", handler);
-    }
-    const h = () => cb(window.scrollY);
+    let ticking = false;
+    const h = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { ticking = false; cb(window.scrollY); });
+    };
+    cb(window.scrollY);
     window.addEventListener("scroll", h, { passive: true });
     return () => window.removeEventListener("scroll", h);
   },

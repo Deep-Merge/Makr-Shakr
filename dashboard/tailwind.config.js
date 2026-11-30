@@ -34,13 +34,13 @@ export default {
         violet: "#b3a1f2",
       },
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "Segoe UI", "sans-serif"],
-        display: ["Manrope", "Inter", "ui-sans-serif", "sans-serif"],
+        sans: ["'Inter Variable'", "Inter", "ui-sans-serif", "system-ui", "Segoe UI", "sans-serif"],
+        display: ["'Manrope Variable'", "Manrope", "Inter", "ui-sans-serif", "sans-serif"],
         serif: ["'Cormorant Garamond'", "Georgia", "serif"],
         mono: ["'JetBrains Mono'", "ui-monospace", "Consolas", "monospace"],
       },
       transitionTimingFunction: {
-        lux: "cubic-bezier(0.16, 1, 0.3, 1)",
+        lux: "cubic-bezier(0.22, 1, 0.36, 1)",
         spring: "cubic-bezier(0.34, 1.56, 0.64, 1)",
       },
       transitionDuration: { 400: "400ms", 600: "600ms", 900: "900ms" },
@@ -56,7 +56,7 @@ export default {
       animation: {
         shimmer: "shimmer 1.8s cubic-bezier(0.4,0,0.2,1) infinite",
         // keyframes live in index.css; the delay var lets the shell stagger cards
-        rise: "rise .7s cubic-bezier(0.16,1,0.3,1) var(--stagger, 0ms) both",
+        rise: "rise .28s cubic-bezier(0.22,1,0.36,1) var(--stagger, 0ms) backwards",
         breathe: "breathe 2.6s cubic-bezier(0.4,0,0.6,1) infinite",
       },
     },

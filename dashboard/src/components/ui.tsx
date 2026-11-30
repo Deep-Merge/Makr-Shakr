@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { ArrowDownRight, ArrowUpRight, Minus, X } from "lucide-react";
 import type { DataDomain } from "../data/types";
@@ -79,7 +80,7 @@ export function Stat({ label, value, icon, delta, foot, accent = "gold", loading
   }[accent];
   return (
     <div className="card card-pad group flex items-start gap-4">
-      <div className={clsx("grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ring-1 transition-transform duration-600 ease-lux group-hover:scale-[1.06]", tone)}>{icon}</div>
+      <div className={clsx("grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ring-1 transition-transform duration-200 ease-lux group-hover:scale-[1.06]", tone)}>{icon}</div>
       <div className="min-w-0 flex-1">
         <div className="label">{label}</div>
         {loading ? <div className="skeleton mt-2.5 h-7 w-24" /> : <div className="kpi mt-2"><CountUp value={value} /></div>}
@@ -143,7 +144,7 @@ export function Segmented<T extends string>({ value, onChange, options, size = "
     <div ref={wrap} className="relative inline-flex rounded-xl border border-white/[0.06] bg-black/30 p-0.5">
       {pill && (
         <span
-          className="absolute bottom-0.5 top-0.5 rounded-[10px] bg-gradient-to-b from-ink-600 to-ink-700 shadow-[0_6px_16px_-8px_rgba(0,0,0,.8)] ring-1 ring-white/[0.08] transition-all duration-500 ease-lux"
+          className="absolute bottom-0.5 top-0.5 rounded-[10px] bg-gradient-to-b from-ink-600 to-ink-700 shadow-[0_6px_16px_-8px_rgba(0,0,0,.8)] ring-1 ring-white/[0.08] transition-all duration-200 ease-lux"
           style={{ left: pill.left, width: pill.width }}
         />
       )}
@@ -175,11 +176,11 @@ export function Toggle({ checked, onChange, disabled, label }: { checked: boolea
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={clsx(
-        "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-all duration-500 ease-lux disabled:opacity-40",
+        "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-all duration-200 ease-lux disabled:opacity-40",
         checked ? "border-gold-300/40 bg-gradient-to-b from-gold-300 to-gold-500 shadow-[0_0_18px_-4px_rgba(216,178,106,.6)]" : "border-white/10 bg-ink-700",
       )}
     >
-      <span className={clsx("inline-block h-[18px] w-[18px] rounded-full bg-white shadow-md transition-transform duration-500 ease-spring",
+      <span className={clsx("inline-block h-[18px] w-[18px] rounded-full bg-white shadow-md transition-transform duration-200 ease-spring",
         checked ? "translate-x-[22px]" : "translate-x-[3px]")} />
     </button>
   );
@@ -201,7 +202,7 @@ function useEscape(active: boolean, onClose: () => void, capture = false) {
 export function Drawer({ open, onClose, title, sub, children, width = "max-w-xl" }: {
   open: boolean; onClose: () => void; title: ReactNode; sub?: ReactNode; children: ReactNode; width?: string;
 }) {
-  const [mounted, phase] = usePresence(open, 300);
+  const [mounted, phase] = usePresence(open, 180);
   useEscape(open, onClose);
   useEffect(() => {
     if (!open) return;
@@ -209,9 +210,9 @@ export function Drawer({ open, onClose, title, sub, children, width = "max-w-xl"
     return () => scroller.unlock();
   }, [open]);
   if (!mounted) return null;
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className={clsx("absolute inset-0 bg-black/55 backdrop-blur-[6px]", phase === "in" ? "overlay-in" : "overlay-out")} onClick={onClose} />
+      <div className={clsx("absolute inset-0 bg-[#030406]/70", phase === "in" ? "overlay-in" : "overlay-out")} onClick={onClose} />
       <aside className={clsx("relative flex h-full w-full flex-col border-l border-white/[0.06] bg-gradient-to-b from-ink-850 to-ink-900 shadow-[0_0_80px_-10px_rgba(0,0,0,.9)]",
         phase === "in" ? "drawer-in" : "drawer-out", width)}>
         <div className="flex items-start justify-between gap-4 border-b border-white/[0.05] px-7 py-6">
@@ -221,20 +222,21 @@ export function Drawer({ open, onClose, title, sub, children, width = "max-w-xl"
           </div>
           <button className="btn-ghost btn-sm !rounded-full !p-2" onClick={onClose} aria-label="Close"><X size={15} /></button>
         </div>
-        <div className="flex-1 overflow-y-auto px-7 py-6" data-lenis-prevent>{children}</div>
+        <div className="flex-1 overflow-y-auto px-7 py-6">{children}</div>
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
 export function Modal({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode }) {
-  const [mounted, phase] = usePresence(open, 230);
+  const [mounted, phase] = usePresence(open, 140);
   // Capture phase: Escape closes only the modal, not a drawer beneath it.
   useEscape(open, onClose, true);
   if (!mounted) return null;
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[60] grid place-items-center p-4">
-      <div className={clsx("absolute inset-0 bg-black/60 backdrop-blur-[6px]", phase === "in" ? "overlay-in" : "overlay-out")} onClick={onClose} />
+      <div className={clsx("absolute inset-0 bg-[#030406]/75", phase === "in" ? "overlay-in" : "overlay-out")} onClick={onClose} />
       <div className={clsx("relative w-full max-w-lg overflow-hidden rounded-[22px] border border-white/[0.07] bg-gradient-to-b from-ink-800 to-ink-900 shadow-[0_40px_90px_-20px_rgba(0,0,0,.9)]",
         phase === "in" ? "modal-in" : "modal-out")}>
         <div className="flex items-center justify-between border-b border-white/[0.05] px-6 py-4">
@@ -244,7 +246,8 @@ export function Modal({ open, onClose, title, children, footer }: { open: boolea
         <div className="px-6 py-5">{children}</div>
         {footer && <div className="flex justify-end gap-2 border-t border-white/[0.05] bg-black/10 px-6 py-4">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -287,7 +290,7 @@ export function ProgressBar({ value, color = "#d8b26a", className }: { value: nu
   }, [value]);
   return (
     <div className={clsx("h-1.5 w-full overflow-hidden rounded-full bg-white/[0.05]", className)}>
-      <div className="h-full rounded-full transition-[width] duration-[1200ms] ease-lux"
+      <div className="h-full rounded-full transition-[width] duration-500 ease-lux"
         style={{ width: `${w}%`, background: `linear-gradient(90deg, ${color}99, ${color})`, boxShadow: `0 0 10px -2px ${color}88` }} />
     </div>
   );
