@@ -9,6 +9,7 @@
 import type { RequestEvent, RequestStatus, RobotRequest, SalesOrder } from "../types";
 import { SEED_DRINKS, POPULARITY, SEED_UNMAPPED_TOAST } from "./catalog";
 import { addDays, businessDayRange, parseBd, localToUtc, weekdayOfBd } from "../../lib/time";
+import { clock } from "../clock";
 
 // ─── PRNG ───────────────────────────────────────────────────────────────────
 
@@ -98,11 +99,20 @@ export function generateDay(bd: string, todayBd: string): DayData {
 
   const r = rng("insertcoin:" + bd);
   const wd = weekdayOfBd(bd);
-  const [openH, closeH] = OPEN_HOURS[wd];
+  let [openH, closeH] = OPEN_HOURS[wd];
+  // Sample "today" always has activity: if the dashboard is opened before (or just after)
+  // the usual opening time, today's sample service starts ~6 hours before now instead,
+  // so the Overview, Live orders and charts are never empty during a daytime demo.
+  let earlyDemo = false;
+  if (bd === todayBd) {
+    const { y: ty, m: tm, d: td } = parseBd(bd);
+    const nowH = (clock.now() - localToUtc(ty, tm, td, 0, 0).getTime()) / 3600000;
+    if (nowH < openH + 3) { openH = Math.max(5, Math.floor(nowH) - 6); earlyDemo = true; }
+  }
   const ageDays = Math.round((Date.parse(todayBd) - Date.parse(bd)) / 86400000);
   const trend = 1 + (SEED_HISTORY_DAYS - ageDays) * 0.0018; // gentle growth
   const holiday = bd.endsWith("-11-26") ? 0.55 : bd.endsWith("-10-31") ? 1.35 : 1; // Thanksgiving / Halloween
-  const robotTarget = Math.max(20, Math.round(DAY_VOLUME[wd] * trend * holiday * r.normal(1, 0.09)));
+  const robotTarget = Math.max(20, Math.round(DAY_VOLUME[wd] * trend * holiday * r.normal(1, 0.09) * (earlyDemo ? 1.35 : 1)));
   const orderCount = Math.round(robotTarget / 1.24); // ≈1.24 robot units per order
   const { y, m, d } = parseBd(bd);
   const outageBd = addDays(todayBd, -OUTAGE_DAYS_AGO);
@@ -110,7 +120,7 @@ export function generateDay(bd: string, todayBd: string): DayData {
 
   const hours: number[] = [];
   const weights: number[] = [];
-  for (let h = openH; h < closeH; h++) { hours.push(h); weights.push(HOUR_CURVE[h] ?? 0.3); }
+  for (let h = openH; h < closeH; h++) { hours.push(h); weights.push(HOUR_CURVE[h] ?? (earlyDemo ? 0.85 : 0.3)); }
 
   const orders: SalesOrder[] = [];
   const requests: SeedRequest[] = [];

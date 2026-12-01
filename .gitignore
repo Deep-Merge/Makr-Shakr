@@ -40,3 +40,6 @@ _docs/
 _work/
 _pack/
 _personal/
+
+# Demo videos (large; shared directly, not via git)
+_video/

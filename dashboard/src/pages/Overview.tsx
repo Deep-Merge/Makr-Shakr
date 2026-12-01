@@ -67,7 +67,12 @@ export default function Overview() {
     if (range === "today") {
       if (!today.data) return [];
       const prev = lastWeek.data ? hourly(lastWeek.data.requests) : [];
-      return hourly(today.data.requests).filter((h) => h.hour >= 10 || h.hour < 3).map((h) => ({
+      // Show 10a onward, or from the first drink of the day if earlier (e.g. a morning demo).
+      const pts = hourly(today.data.requests);
+      const first = pts.findIndex((h) => h.drinks > 0);
+      const ten = pts.findIndex((h) => h.hour === 10);
+      const from = first >= 0 ? Math.min(first, ten) : ten;
+      return pts.filter((h, i) => i >= from && h.hour !== 3).map((h) => ({
         x: h.label, drinks: h.drinks, revenue: h.revenue, prev: prev.find((p) => p.hour === h.hour)?.drinks ?? 0,
       }));
     }
