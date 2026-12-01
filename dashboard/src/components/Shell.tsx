@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import { PHOTOS } from "./Slideshow";
-import { BrandMark } from "./BrandMark";
+import { BrandMark, CoinRing, CoinWatermark } from "./BrandMark";
 import {
   LayoutDashboard, ListOrdered, Martini, GitCompareArrows, BarChart3, Bot, BellRing, FileText, QrCode, Settings,
   ChevronDown, Bell, Menu, X, MapPin, Clock, Building2, Plus, Check, LogOut,
@@ -58,9 +58,7 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Reco
       <nav ref={navRef} className="relative flex-1 space-y-0.5 overflow-y-auto px-3">
         {ind && (
           <span aria-hidden className="pointer-events-none absolute left-3 right-3 rounded-xl transition-all duration-200 ease-lux"
-            style={{ top: ind.top, height: ind.height, background: "linear-gradient(90deg, rgba(216,178,106,.13), rgba(216,178,106,.02) 70%, transparent)", boxShadow: "inset 0 0 0 1px rgba(216,178,106,.14)" }}>
-            <span className="absolute left-0 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-gold-300 shadow-[0_0_10px_rgba(216,178,106,.9)]" />
-          </span>
+            style={{ top: ind.top, height: ind.height, background: "radial-gradient(120% 140% at 0% 50%, rgba(216,178,106,.16), rgba(216,178,106,.035) 55%, transparent 85%)", boxShadow: "inset 0 0 0 1px rgba(216,178,106,.13), inset 0 1px 0 rgba(255,255,255,.04)" }} />
         )}
         {NAV.map((n) => (
           <NavLink
@@ -69,13 +67,16 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: Reco
             end={n.end}
             onClick={onNavigate}
             className={({ isActive }) => clsx(
-              "group relative z-10 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium",
+              "group relative z-10 flex items-center gap-3 rounded-xl py-[7px] pl-3 pr-3.5 text-[13.5px] font-medium",
               isActive ? "text-white" : "text-ink-300 hover:bg-white/[0.03] hover:text-ink-100",
             )}
           >
             {({ isActive }) => (
               <>
-                <n.icon size={17} strokeWidth={1.75} className={clsx("transition-colors duration-200", isActive ? "text-gold-300" : "text-ink-400 group-hover:text-ink-200")} />
+                <span className={clsx("nav-coin", isActive && "is-on")}>
+                  {isActive && <CoinRing />}
+                  <n.icon size={16} strokeWidth={1.75} className={clsx("relative transition-colors duration-200", isActive ? "text-gold-200" : "text-ink-400 group-hover:text-ink-200")} />
+                </span>
                 <span className="flex-1 transition-transform duration-200 ease-lux group-hover:translate-x-0.5">{n.label}</span>
                 {n.badge && counts[n.badge] > 0 && (
                   <span className={clsx("min-w-[20px] rounded-full px-1.5 py-px text-center text-[10px] font-semibold tabular-nums",
@@ -267,7 +268,9 @@ export default function Shell() {
         style={{ backgroundImage: `url(${PHOTOS.crowd.src})`, backgroundPosition: "50% 30%",
           maskImage: "radial-gradient(ellipse 75% 85% at 85% 0%,#000 0%,rgba(0,0,0,.5) 45%,transparent 75%)",
           WebkitMaskImage: "radial-gradient(ellipse 75% 85% at 85% 0%,#000 0%,rgba(0,0,0,.5) 45%,transparent 75%)" }} />
-      <aside className="no-print sticky top-0 hidden h-screen w-[280px] shrink-0 overflow-hidden border-r border-white/[0.045] bg-gradient-to-b from-ink-950/80 to-black/80 backdrop-blur-xl lg:block">
+      <CoinWatermark className="no-print pointer-events-none fixed -bottom-[260px] -right-[220px] -z-10 h-[820px] w-[820px]" />
+      <aside className="no-print sticky top-0 hidden h-screen w-[280px] shrink-0 overflow-hidden bg-gradient-to-b from-ink-950/80 to-black/80 backdrop-blur-xl lg:block">
+        <span aria-hidden className="sidebar-edge" />
         <Sidebar counts={counts} />
       </aside>
       {mobileOpen && (

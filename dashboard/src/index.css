@@ -36,6 +36,7 @@
     background:
       radial-gradient(1100px 620px at 82% -12%, rgba(var(--gold), 0.075), transparent 62%),
       radial-gradient(900px 520px at -8% 108%, rgba(127, 178, 240, 0.035), transparent 60%),
+      radial-gradient(900px 560px at 70% 118%, rgba(var(--gold), 0.045), transparent 62%),
       linear-gradient(180deg, #07080b 0%, #050608 100%);
   }
   body::before {
@@ -364,4 +365,47 @@
 @media (prefers-reduced-motion: reduce) {
   .bm-anim .bm-c, .bm-anim .bm-i, .bm-anim .bm-coin, .bm-anim .bm-glint { animation: none !important; }
   .bm-nudge { transition: none; }
+}
+
+/* ── Sidebar: active state ──────────────────────────────────────
+   The active icon sits in a small minted-coin medallion whose rim draws itself from the top. */
+.nav-coin { position: relative; display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 999px; }
+.nav-coin.is-on {
+  background: radial-gradient(circle at 35% 28%, rgba(243,228,193,.2), rgba(216,178,106,.07) 55%, rgba(10,11,14,.2) 100%);
+  box-shadow: 0 6px 16px -8px rgba(216,178,106,.6);
+}
+.nav-coin-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The rim draws clockwise from 12 o'clock; timing matches DRAW_S / DRAW_DELAY in BrandMark.tsx */
+.ncr-rim { stroke-dasharray: 1 1; animation: ncrDraw 1.15s cubic-bezier(.37,0,.63,1) .05s both; }
+.ncr-tick { opacity: 0; animation: ncrTick .5s ease-out both; }
+.ncr-inner { stroke-dasharray: 1 1; opacity: .5; animation: ncrInner .7s cubic-bezier(.22,1,.36,1) .95s both; }
+.ncr-spark { transform-origin: 16px 16px; animation: ncrSpark 1.15s cubic-bezier(.37,0,.63,1) .05s both; filter: drop-shadow(0 0 2px rgba(243,228,193,.9)); }
+.nav-coin.is-on { animation: ncrGlow 1.6s ease-out both; }
+.nav-coin.is-on > svg:last-child { animation: ncrIcon .6s cubic-bezier(.22,1,.36,1) .15s both; }
+@keyframes ncrDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ncrTick { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: .62; } }
+@keyframes ncrInner { from { stroke-dashoffset: -1; } to { stroke-dashoffset: 0; } }
+@keyframes ncrSpark {
+  0% { transform: rotate(0deg); opacity: 0; }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: rotate(360deg); opacity: 0; }
+}
+@keyframes ncrGlow {
+  0% { box-shadow: 0 0 0 0 rgba(216,178,106,0); }
+  75% { box-shadow: 0 0 18px 1px rgba(216,178,106,.45); }
+  100% { box-shadow: 0 6px 16px -8px rgba(216,178,106,.6); }
+}
+@keyframes ncrIcon { from { opacity: .4; transform: scale(.82); } to { opacity: 1; transform: none; } }
+.sidebar-edge {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 1px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(216,178,106,.28) 22%, rgba(216,178,106,.08) 60%, rgba(255,255,255,.04));
+}
+
+/* ── Page backdrop: a very faint giant coin edge in the corner, turning slowly ── */
+.wm-spin { transform-origin: 500px 500px; animation: wmSpin 240s linear infinite; }
+@keyframes wmSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ncr-rim, .ncr-tick, .ncr-inner, .nav-coin.is-on, .nav-coin.is-on > svg, .wm-spin { animation: none !important; }
+  .ncr-tick { opacity: .62; } .ncr-spark { display: none; }
 }

@@ -37,3 +37,63 @@ export function BrandMark({ size = 48, className, title, animate = false }: { si
     </svg>
   );
 }
+
+/** Milled coin edge (ticks) as a list of radial segments around (c, c). */
+function milled(c: number, r1: number, r2: number, n: number) {
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, x = Math.cos(a), y = Math.sin(a);
+    d += `M${(c + x * r1).toFixed(2)} ${(c + y * r1).toFixed(2)}L${(c + x * r2).toFixed(2)} ${(c + y * r2).toFixed(2)}`;
+  }
+  return d;
+}
+/* Nav medallion timing: the rim draws clockwise from 12 o'clock with an ease-in-out-sine curve,
+   and each milled tick lights up the moment the drawing head passes it. */
+const DRAW_S = 1.15, DRAW_DELAY = 0.05, N_TICKS = 40;
+const RING_TICK_LINES = Array.from({ length: N_TICKS }, (_, i) => {
+  const p = i / N_TICKS, a = p * Math.PI * 2 - Math.PI / 2, x = Math.cos(a), y = Math.sin(a);
+  const t = Math.acos(1 - 2 * p) / Math.PI; // inverse of ease-in-out-sine: when the head reaches this tick
+  return { x1: 16 + x * 12.9, y1: 16 + y * 12.9, x2: 16 + x * 14.6, y2: 16 + y * 14.6, delay: DRAW_DELAY + t * DRAW_S };
+});
+
+/**
+ * The active nav icon's medallion: a minted-coin rim that draws itself from the top, following the
+ * circumference, with a small spark riding the drawing head. Ticks light up as the head passes,
+ * then the inner rim closes and the glow settles.
+ */
+export function CoinRing() {
+  const g = useId();
+  const stroke = `url(#${g})`;
+  return (
+    <svg viewBox="0 0 32 32" className="nav-coin-ring" aria-hidden overflow="visible">
+      <defs>
+        <linearGradient id={g} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f6e9c9" /><stop offset=".5" stopColor="#d8b26a" /><stop offset="1" stopColor="#8f6a32" />
+        </linearGradient>
+      </defs>
+      <circle className="ncr-rim" cx="16" cy="16" r="15.5" pathLength={1} transform="rotate(-90 16 16)" fill="none" stroke={stroke} strokeWidth="1.1" strokeLinecap="round" />
+      <g stroke={stroke} strokeWidth=".75" strokeLinecap="round">
+        {RING_TICK_LINES.map((l, i) => (
+          <line key={i} className="ncr-tick" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} style={{ animationDelay: `${l.delay.toFixed(3)}s` }} />
+        ))}
+      </g>
+      <circle className="ncr-inner" cx="16" cy="16" r="12.1" pathLength={1} transform="rotate(-90 16 16)" fill="none" stroke={stroke} strokeWidth=".55" />
+      <g className="ncr-spark"><circle cx="16" cy=".5" r="1.5" fill="#fff4d6" /><circle cx="16" cy=".5" r="3.4" fill="rgba(243,228,193,.35)" /></g>
+    </svg>
+  );
+}
+
+const WM_TICKS = milled(500, 438, 462, 160);
+/** A very faint giant minted-coin edge, used as a page watermark. */
+export function CoinWatermark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 1000 1000" className={className} aria-hidden fill="none" stroke="rgb(216,178,106)">
+      <g className="wm-spin">
+        <circle cx="500" cy="500" r="480" strokeWidth="1.2" opacity=".07" />
+        <path d={WM_TICKS} strokeWidth="2" opacity=".055" />
+        <circle cx="500" cy="500" r="420" strokeWidth="1" opacity=".06" />
+        <circle cx="500" cy="500" r="300" strokeWidth=".8" opacity=".035" strokeDasharray="2 10" />
+      </g>
+    </svg>
+  );
+}
