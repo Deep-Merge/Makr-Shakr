@@ -1,0 +1,35 @@
+/* Brand loader, shared by the boot splash (index.html) and page loading (Loader.tsx).
+   The "I" waits in the centre while the coin travels the circle from 12 o'clock. */
+.ic-load { position: relative; width: 104px; height: 104px; }
+.ic-load::before {
+  content: ""; position: absolute; inset: 9px; border-radius: 50%;
+  border: 1px solid rgba(216,178,106,.16);
+  background: radial-gradient(circle, rgba(216,178,106,.1), transparent 66%);
+}
+.ic-load-orbit { position: absolute; inset: 0; animation: icOrbit 1.8s cubic-bezier(.5,.15,.5,.85) infinite; }
+.ic-load-orbit::before {
+  content: ""; position: absolute; inset: 7px; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 12%, rgba(167,125,60,.25) 38%, #d8b26a 78%, #f6e9c9 100%);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+}
+.ic-load-coin { position: absolute; left: 50%; top: 9px; width: 22px; height: 22px; margin: -11px 0 0 -11px; filter: drop-shadow(0 0 7px rgba(216,178,106,.6)); }
+.ic-load-i {
+  position: absolute; left: 50%; top: 50%; width: 9px; height: 36px; margin: -18px 0 0 -4.5px; border-radius: 5px;
+  background: linear-gradient(160deg, #f6e9c9, #d8b26a 55%, #a77d3c);
+  animation: icBeat 1.8s ease-in-out infinite;
+}
+@keyframes icOrbit { to { transform: rotate(360deg); } }
+@keyframes icBeat { 0%, 100% { opacity: 1; box-shadow: 0 0 22px rgba(216,178,106,.55); } 50% { opacity: .6; box-shadow: 0 0 6px rgba(216,178,106,.15); } }
+
+#boot {
+  position: fixed; inset: 0; z-index: 999; display: grid; place-items: center; background: #050608;
+  transition: opacity .45s ease; animation: icBootOut .4s ease 15s forwards; /* failsafe: never block the page */
+}
+#boot.done { opacity: 0; pointer-events: none; }
+@keyframes icBootOut { to { opacity: 0; visibility: hidden; } }
+/* Page-level loader waits a beat, so quick page changes never flash it */
+.ic-load-page { display: grid; place-items: center; min-height: 62vh; animation: icIn .3s ease .15s both; }
+@keyframes icIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ic-load-orbit { animation: none; } }
+@media print { #boot { display: none; } }

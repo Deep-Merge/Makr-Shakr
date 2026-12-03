@@ -9,7 +9,9 @@ import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/600.css";
 import "@fontsource/cormorant-garamond/500-italic.css";
 import "@fontsource/jetbrains-mono/400.css";
+import "./loader.css";
 import "./index.css";
+import { Loader } from "./components/Loader";
 import Shell from "./components/Shell";
 import Overview from "./pages/Overview";
 import Login from "./pages/Login";
@@ -44,14 +46,7 @@ const idle = (cb: () => void) => ("requestIdleCallback" in window ? (window as W
 idle(() => Object.values(pages).forEach((load) => load().catch(() => {})));
 if (sourceOf("sales") === "seed" || sourceOf("requests") === "seed") idle(() => warmSeedCache());
 
-const Loading = () => (
-  <div className="grid gap-4">
-    <div className="skeleton h-8 w-64" />
-    <div className="grid gap-4 md:grid-cols-3"><div className="skeleton h-28" /><div className="skeleton h-28" /><div className="skeleton h-28" /></div>
-    <div className="skeleton h-80" />
-  </div>
-);
-const L = (C: React.ComponentType) => <Suspense fallback={<Loading />}><C /></Suspense>;
+const L = (C: React.ComponentType) => <Suspense fallback={<Loader />}><C /></Suspense>;
 
 /** Signed-out visitors go to the login page, then come back to where they were heading. */
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -96,3 +91,12 @@ createRoot(document.getElementById("root")!).render(
     <RouterProvider router={router} />
   </StrictMode>,
 );
+
+// Fade the boot splash once the app has painted, after at least one short beat so it never flickers.
+const boot = document.getElementById("boot");
+if (boot) {
+  requestAnimationFrame(() => setTimeout(() => {
+    boot.classList.add("done");
+    setTimeout(() => boot.remove(), 500);
+  }, Math.max(0, 900 - performance.now())));
+}
