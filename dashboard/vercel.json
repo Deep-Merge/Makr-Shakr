@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npx tsc -b && npx vite build --outDir dist/dashboard",
+  "outputDirectory": "dist",
+  "redirects": [{ "source": "/", "destination": "/dashboard/", "permanent": false }],
+  "rewrites": [{ "source": "/dashboard/:path((?!assets/|images/).*)", "destination": "/dashboard/index.html" }]
+}
