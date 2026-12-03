@@ -273,7 +273,7 @@ const DEFAULT_RULES: AlertRule[] = [
 
 const SEED_USERS: User[] = [
   { id: "u-daniel", name: "Daniel", email: "daniel@example.com", role: "owner", lastActiveAt: "", avatarColor: "#d8b26a" },
-  { id: "u-patrick", name: "Patrick", email: "patrick@example.com", role: "manager", lastActiveAt: "", avatarColor: "#60a5fa" },
+  { id: "u-manager", name: "Manager", email: "manager@example.com", role: "manager", lastActiveAt: "", avatarColor: "#60a5fa" },
   { id: "u-greg", name: "Greg (integrator)", email: "greg@example.com", role: "manager", lastActiveAt: "", avatarColor: "#34d399" },
   { id: "u-bar", name: "Bar team", email: "bar@example.com", role: "bar", lastActiveAt: "", avatarColor: "#a78bfa" },
 ];
@@ -287,7 +287,7 @@ function audit(): AuditEvent[] {
     { id: "a4", at: "2026-11-02T03:10:00.000Z", actor: "auto-detect", action: "mapping.unmapped", target: "Cherry Moscow Mule", detail: "New Toast cocktail seen without a recipe" },
     { id: "a5", at: "2026-11-20T02:15:00.000Z", actor: "Greg", action: "deploy", target: "v0.2.0", detail: "23 mappings live on restaurant PC" },
     { id: "a6", at: iso(now - 5 * 86400000), actor: "Daniel", action: "alert.ack", target: "Heartbeat gap", detail: "Acknowledged from mobile" },
-    { id: "a7", at: iso(now - 26 * 3600000), actor: "Patrick", action: "request.retry", target: "Fish Bowl · #142", detail: "Manual retry after robot reset" },
+    { id: "a7", at: iso(now - 26 * 3600000), actor: "Manager", action: "request.retry", target: "Fish Bowl · #142", detail: "Manual retry after robot reset" },
   ];
   return [...LS.get<AuditEvent[]>(K_AUDIT, []), ...base].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }

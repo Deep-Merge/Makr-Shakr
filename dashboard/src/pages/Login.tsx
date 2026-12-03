@@ -12,7 +12,7 @@ import { Toggle } from "../components/ui";
 
 const SAMPLE_ACCOUNTS = [
   { email: "daniel@example.com", name: "Daniel", role: "Owner", color: "#d8b26a" },
-  { email: "patrick@example.com", name: "Patrick", role: "Manager", color: "#7fb2f0" },
+  { email: "manager@example.com", name: "Manager", role: "Bar manager", color: "#7fb2f0" },
   { email: "bar@example.com", name: "Bar team", role: "Bar staff", color: "#b3a1f2" },
 ];
 
