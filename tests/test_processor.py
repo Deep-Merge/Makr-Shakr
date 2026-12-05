@@ -87,3 +87,44 @@ def test_failed_dispatch_can_retry(mapped_db):
     assert failed.status == "SENT"
     assert failed.attempt_count == 2
     assert len(ok.calls) == 1
+
+
+# ── Freshness guard: never burst old drinks onto the robot ─────────────────────
+from datetime import datetime, timedelta, timezone  # noqa: E402
+
+NOW = datetime(2026, 12, 4, 21, 30, tzinfo=timezone.utc)
+
+
+def _aged(minutes: float) -> dict:
+    order = _order(qty=1)
+    stamp = (NOW - timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%S.000+0000")
+    for sel in order["checks"][0]["selections"]:
+        sel["createdDate"] = stamp
+    return order
+
+
+def test_fresh_drink_is_sent(mapped_db):
+    makr = FakeMakr()
+    rows = process_order(mapped_db, Settings(dispatch_enabled=True), makr, _aged(2), now=NOW)
+    assert [r.status for r in rows if r.toast_item_guid.startswith("0c2ef898")] == ["SENT"]
+    assert len(makr.calls) == 1
+
+
+def test_old_drink_is_held_back_not_sent(mapped_db, caplog):
+    makr = FakeMakr()
+    settings = Settings(dispatch_enabled=True, max_drink_age_minutes=15)
+    rows = process_order(mapped_db, settings, makr, _aged(40), now=NOW)
+    smash = [r for r in rows if r.toast_item_guid.startswith("0c2ef898")][0]
+    assert smash.status == "SKIPPED" and smash.error_message.startswith("Too old")
+    assert makr.calls == []
+    assert "NOT sent, too old" in caplog.text
+    # Seen again on the next poll: still not sent, and not logged again.
+    caplog.clear()
+    process_order(mapped_db, settings, makr, _aged(40), now=NOW)
+    assert makr.calls == [] and "too old" not in caplog.text
+
+
+def test_drink_without_timestamp_is_still_sent(mapped_db):
+    makr = FakeMakr()
+    process_order(mapped_db, Settings(dispatch_enabled=True), makr, _order(qty=1), now=NOW)
+    assert len(makr.calls) == 1

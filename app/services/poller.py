@@ -28,8 +28,10 @@ class OrderPoller:
         self._thread = threading.Thread(target=self._run, name="order-poller", daemon=True)
         self._thread.start()
         logger.info(
-            "Order poller started interval=%ss trigger=%s",
+            "Order poller started interval=%ss lookback=%smin max_drink_age=%smin trigger=%s",
             self.settings.poll_interval_seconds,
+            self.settings.poll_lookback_minutes,
+            self.settings.max_drink_age_minutes,
             self.settings.order_trigger,
         )
 
@@ -71,8 +73,9 @@ class OrderPoller:
             processed = 0
             try:
                 orders = toast.fetch_orders(self.settings.poll_lookback_minutes)
+                now = toast.now()
                 for order in orders:
-                    rows = process_order(db, self.settings, makr, order)
+                    rows = process_order(db, self.settings, makr, order, now=now)
                     processed += len(rows)
             finally:
                 db.close()

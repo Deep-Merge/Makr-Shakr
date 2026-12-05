@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timezone
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -38,7 +39,10 @@ def process_order(
     settings: Settings,
     makr: MakrShakrClient,
     order: dict[str, Any],
+    now: datetime | None = None,
 ) -> list[RobotRequest]:
+    """`now` is Toast's current time (ToastClient.now()); it decides whether a drink is too old to send."""
+    now = now or datetime.now(timezone.utc)
     results: list[RobotRequest] = []
     items = extract_eligible_items(order, trigger=settings.order_trigger)
     order_guid = str(order.get("guid") or "")
@@ -69,8 +73,23 @@ def process_order(
                 db.flush()
 
             if mapping is None:
+                if row.status != "UNMAPPED":
+                    logger.info("Not a robot drink: %s (Toast item %s)", item.item_name, item.item_guid)
                 row.status = "UNMAPPED"
                 row.error_message = "No enabled mapping for Toast item GUID"
+                results.append(row)
+                continue
+
+            age_min = (now - item.created_at).total_seconds() / 60 if item.created_at else 0.0
+            if age_min > settings.max_drink_age_minutes:
+                if row.status != "SKIPPED" or not (row.error_message or "").startswith("Too old"):
+                    logger.warning(
+                        "NOT sent, too old: %s · Toast %s was rung up %.0f min ago (limit %s min). "
+                        "Make it by hand if the guest is still waiting.",
+                        mapping.toast_name, item.order_guid[:8], age_min, settings.max_drink_age_minutes,
+                    )
+                row.status = "SKIPPED"
+                row.error_message = f"Too old to send automatically: rung up {age_min:.0f} min ago"
                 results.append(row)
                 continue
 
@@ -93,6 +112,10 @@ def process_order(
                 row.makr_shakr_drink_id = str(created.get("id") or "")
                 row.status = "SENT"
                 row.error_message = None
+                logger.info(
+                    "Sent to robot: %s · Toast %s · %s/%s (drink %s)",
+                    mapping.toast_name, item.order_guid[:8], unit_index, item.quantity, row.makr_shakr_drink_id or "?",
+                )
             except Exception as exc:  # noqa: BLE001
                 row.status = "FAILED"
                 row.error_message = str(exc)

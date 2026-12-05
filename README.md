@@ -57,6 +57,7 @@ uvicorn app.main:app --reload --port 8080
 | `DISPATCH_ENABLED` | `true` | `false` maps and logs only |
 | `POLLER_ENABLED` | `true` | Background poller |
 | `ALLOW_PRODUCTION_DISPATCH` | `false` | Blocks `ws-door.makrshakr.app` |
+| `MAX_DRINK_AGE_MINUTES` | `15` | A drink rung up longer ago is logged and held back, never sent (no burst after downtime) |
 | `MAKR_SHAKR_BASE_URL` | `https://test-api.makrshakr.app` | Keep staging until a scheduled live test |
 
 The Olympia robot will not move unless the URL is production **and** `ALLOW_PRODUCTION_DISPATCH=true`.
@@ -70,3 +71,10 @@ powershell -ExecutionPolicy Bypass -File onsite\pack.ps1 -WithEnv
 ```
 
 Copy `_pack\InsertCoin-Integration` with AnyDesk. On the restaurant PC double-click `onsite\INSTALL.bat`. That one file does install, autostart, and health checks. First-day lookback is 10 minutes.
+
+### Clock
+
+The Toast poll window is computed from **Toast's** clock (the `Date` header of its replies), not the PC's, so a wrong
+Windows clock can no longer make the poller ask for a closed hour and see "0 orders". A wrong clock is still logged
+as `THIS PC'S CLOCK IS WRONG …` and shown by `/health/toast` (`pcClock`). Fix it with `onsite\FIX-CLOCK.bat`
+(Pacific Time + time-server sync; asks for admin).

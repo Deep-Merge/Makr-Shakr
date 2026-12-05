@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     order_trigger: Literal["paid", "sent"] = "sent"
     poll_interval_seconds: int = Field(default=30, ge=5, le=3600)
     poll_lookback_minutes: int = Field(default=180, ge=5, le=24 * 60)
+    # A drink rung up longer ago than this is never sent automatically (the bartender has
+    # most likely made it by hand). Protects against bursts after downtime or a clock fix.
+    max_drink_age_minutes: int = Field(default=15, ge=1, le=24 * 60)
     dispatch_enabled: bool = True
     allow_production_dispatch: bool = False
     poller_enabled: bool = True

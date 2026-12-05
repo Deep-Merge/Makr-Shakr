@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Any, Literal
 
 PAID_STATUSES = {"PAID", "CLOSED"}
@@ -17,6 +18,21 @@ class EligibleItem:
     quantity: int
     check_guid: str
     payment_status: str
+    created_at: datetime | None = None  # when the drink was rung up in Toast (UTC)
+
+
+def parse_toast_time(value: Any) -> datetime | None:
+    """Toast timestamps look like 2026-12-04T20:53:26.904+0000."""
+    if not value or not isinstance(value, str):
+        return None
+    text = value.strip().replace("Z", "+00:00")
+    if len(text) > 5 and text[-5] in "+-" and text[-3] != ":":
+        text = text[:-2] + ":" + text[-2:]
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
 def _as_int(value: Any, default: int = 1) -> int:
@@ -82,6 +98,7 @@ def extract_eligible_items(
                     quantity=_as_int(selection.get("quantity"), 1),
                     check_guid=check_guid,
                     payment_status=payment_status,
+                    created_at=parse_toast_time(selection.get("createdDate")),
                 )
             )
     return found

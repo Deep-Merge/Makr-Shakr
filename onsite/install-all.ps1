@@ -134,6 +134,9 @@ foreach ($path in @("/health/toast", "/health/makrshakr", "/mappings")) {
         $r = Invoke-RestMethod -Uri ("http://127.0.0.1:$Port" + $path) -TimeoutSec 45
         if ($path -eq "/mappings") {
             Write-Host ("mappings {0}" -f @($r).Count)
+        } elseif ($path -eq "/health/toast" -and $r.pcClock) {
+            Write-Host ("/health/toast {0}  PC clock: {1}" -f $r.status, $r.pcClock)
+            if ($r.pcClock -ne "ok") { Write-Host "  -> The PC clock is wrong. Orders still flow, but run onsite\FIX-CLOCK.bat to correct it." }
         } else {
             Write-Host ("{0} {1}" -f $path, $r.status)
         }
